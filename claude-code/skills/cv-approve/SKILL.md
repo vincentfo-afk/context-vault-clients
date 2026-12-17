@@ -1,0 +1,24 @@
+---
+name: cv-approve
+description: Show everything waiting for the person's approval in Context Vault (CV) and act on their answer. Use when they ask to review, approve or reject what is waiting.
+---
+
+Review what is waiting for the person's approval in CV, with the tools of the `vault` server. Say "waiting for your approval" to them; never call it a tray.
+
+1. Call `tray_list`.
+2. If nothing is waiting, say "Nothing is waiting for you." and stop.
+3. Show them everything as a tree, in this order: them or their company, then the company's teams (`groups`), then platform, then initiative, then its components or areas. Use the word in the initiative's `levelLabel` for that last level, and never say "spec". One numbered line per item: its text, then who suggested it (`by`) and how long ago (`at`). Do not merge items or leave any out.
+4. Under each place keep two separate lists, each in the order it came, and leave out an empty one. First "Changes to the design": items whose `target` is `design`. Then "New rules, lessons and decisions": items whose `target` is `context`.
+5. Show the items under `mechanical` last, under "Tidy-ups", with "Tidying up. The meaning does not change."
+6. An item whose `text` is null cannot be approved here. Show it as "Content not available" and say "1 item cannot be read and is left out.", with the real count.
+7. Offer these choices: approve everything shown, approve one place (for example one initiative), accept the tidy-ups, or pick items by number to approve, edit or reject. "Everything shown" does not include the tidy-ups or the items that cannot be read.
+8. Before approving more than one item, ask once and wait for their yes: "Approve 5 items? 2 of them change a design." Use the real counts, and leave out the second sentence when no design changes.
+9. Call `tray_decide`.
+   - For everything, one place or the tidy-ups: `action` is `approve-all` and `ids` is exactly the ids of the items they said yes to, no more and no fewer.
+   - For one item: its `itemId`, and `action` is `approve`, `reject` or `modify`. Say "Edit" to them, never "modify". For `modify`, pass their new wording as `edit`.
+10. Say what happened: "Approved 3 items." Then report every skipped item. ALREADY_DECIDED: "1 was already decided by someone else and is gone from the list." CHANGED: "1 changed since you read it and stays in the list." Any other reason: "1 could not be approved and stays in the list." Never say everything was approved when something was skipped.
+11. A decision applies to the text they saw. If an item is CHANGED, call `tray_list` again, show them the new text, and ask them again. Never decide it on their old answer.
+
+If they ask why something was suggested, say that the reason is in CV: open Approve context and choose the item.
+
+Never approve anything they have not seen.

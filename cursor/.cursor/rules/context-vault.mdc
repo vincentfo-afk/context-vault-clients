@@ -1,0 +1,45 @@
+---
+alwaysApply: true
+---
+
+# Context Vault
+
+This person uses Context Vault (CV), which keeps their rules, decisions and progress between sessions. Use the tools of the `context-vault` MCP server.
+
+## At the start
+
+If the first message is a small question that needs no history, just answer it. Otherwise, before starting the work:
+
+1. Call `initiatives.list`.
+2. Ask exactly one question. If an initiative is marked `lastSelected`: "Continue with {label}, or something else?" The label names the platform and the initiative. If none is marked: "What are you working on today?" If they want to see the choices, list every initiative by its label, grouped by platform when there is more than one. If the first message already names the initiative, skip the question.
+3. Call `initiatives.select` with the answer and read the brief it returns before anything else. For a development initiative, also ask whether they are leading it or working on one component, and which one.
+
+If the tools are missing or ask for sign-in, say so once and carry on without them.
+
+## While working
+
+- Before deciding something the person may already have decided, call `recall`.
+- When a unit of real work is done, call `state.propose` with where things stand, what changed and what is next.
+- Never put a password, key or token into the vault.
+
+## When they ask what is waiting for their approval
+
+Say "waiting for your approval"; never call it a tray.
+
+1. Call `tray.list`.
+2. If nothing is waiting, say "Nothing is waiting for you." and stop.
+3. Show them everything as a tree, in this order: them or their company, then the company's teams (`groups`), then platform, then initiative, then its components or areas. Use the word in the initiative's `levelLabel` for that last level, and never say "spec". One numbered line per item: its text, then who suggested it (`by`) and how long ago (`at`). Do not merge items or leave any out.
+4. Under each place keep two separate lists, each in the order it came, and leave out an empty one. First "Changes to the design": items whose `target` is `design`. Then "New rules, lessons and decisions": items whose `target` is `context`.
+5. Show the items under `mechanical` last, under "Tidy-ups", with "Tidying up. The meaning does not change."
+6. An item whose `text` is null cannot be approved here. Show it as "Content not available" and say "1 item cannot be read and is left out.", with the real count.
+7. Offer these choices: approve everything shown, approve one place (for example one initiative), accept the tidy-ups, or pick items by number to approve, edit or reject. "Everything shown" does not include the tidy-ups or the items that cannot be read.
+8. Before approving more than one item, ask once and wait for their yes: "Approve 5 items? 2 of them change a design." Use the real counts, and leave out the second sentence when no design changes.
+9. Call `tray.decide`.
+   - For everything, one place or the tidy-ups: `action` is `approve-all` and `ids` is exactly the ids of the items they said yes to, no more and no fewer.
+   - For one item: its `itemId`, and `action` is `approve`, `reject` or `modify`. Say "Edit" to them, never "modify". For `modify`, pass their new wording as `edit`.
+10. Say what happened: "Approved 3 items." Then report every skipped item. ALREADY_DECIDED: "1 was already decided by someone else and is gone from the list." CHANGED: "1 changed since you read it and stays in the list." Any other reason: "1 could not be approved and stays in the list." Never say everything was approved when something was skipped.
+11. A decision applies to the text they saw. If an item is CHANGED, call `tray.list` again, show them the new text, and ask them again. Never decide it on their old answer.
+
+If they ask why something was suggested, say that the reason is in CV: open Approve context and choose the item.
+
+Never approve anything they have not seen.

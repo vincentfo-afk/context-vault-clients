@@ -1,0 +1,12 @@
+{
+  "name": "context-vault",
+  "description": "Connect your AI tools to Context Vault (CV)",
+  "owner": { "name": "Fournier Advisors, LLC" },
+  "plugins": [
+    {
+      "name": "context-vault",
+      "source": "./claude-code",
+      "description": "Your rules, decisions and progress, in every Claude Code session"
+    }
+  ]
+}
