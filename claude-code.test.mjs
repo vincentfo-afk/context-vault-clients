@@ -65,10 +65,10 @@ test("the program answers on stdout and never fails", () => {
 test("the start greets with the work last opened, or asks one plain question", () => {
   const started = output({ text: "Hi Vince. You're in Alpha (Home).", brief: "THE BRIEF" });
   assert.equal(started.systemMessage, "Hi Vince. You're in Alpha (Home).");
-  assert.match(started.hookSpecificOutput.additionalContext, /\n\nThe person was shown this at the start:\nHi Vince\. You're in Alpha \(Home\)\.\n\nThe initiative was opened for this person at the start\. Its brief:\nTHE BRIEF$/);
+  assert.match(started.hookSpecificOutput.additionalContext, /\n\nThe person was shown this at the start\.\nSTART TEXT \(show exactly\):\nHi Vince\. You're in Alpha \(Home\)\.\nEND OF START TEXT\n\nThe initiative was opened for this person at the start\. Its brief:\nTHE BRIEF$/);
   assert.ok(started.hookSpecificOutput.additionalContext.startsWith(INSTRUCTIONS));
   const asked = output({ text: "What are you working on today?" }).hookSpecificOutput.additionalContext;
-  assert.match(asked, /shown this at the start:\nWhat are you working on today\?$/);
+  assert.match(asked, /START TEXT \(show exactly\):\nWhat are you working on today\?\nEND OF START TEXT$/);
   assert.doesNotMatch(asked, /was opened for this person/);
   assert.equal(output(undefined).hookSpecificOutput.additionalContext, INSTRUCTIONS);
   assert.equal(output(undefined).systemMessage, "Context Vault: what are you working on today?");
@@ -80,6 +80,31 @@ test("the start greets with the work last opened, or asks one plain question", (
   assert.doesNotMatch(told.additionalContext, /leading it or working/);
   assert.match(told.additionalContext, /Approve all N\? \(yes \/ no \/ pick\)/);
   assert.match(told.additionalContext, /Ask Context Vault first/);
+});
+
+test("the first reply is the start text exactly, and the instruction comes first", () => {
+  const text = "Hi Vince. You're in General (My Workspace).\n\nMy Workspace \u00b7 W-1\n1. I-1 General <- you are here\n\nType a number to switch, or just carry on.";
+  const context = output({ text }).hookSpecificOutput.additionalContext;
+  assert.ok(context.startsWith("Your first reply in this conversation, whatever the person typed (even \"hi\")"));
+  assert.match(INSTRUCTIONS, /reproduced exactly, word for word and line for line, as one block/);
+  assert.match(INSTRUCTIONS, /Write nothing before or after it, ask no question/);
+  assert.match(INSTRUCTIONS, /never asked what they are working on/);
+  assert.ok(context.includes(`START TEXT (show exactly):\n${text}\nEND OF START TEXT`));
+  assert.ok(context.indexOf("Your first reply") < context.indexOf("This person uses Context Vault"));
+  assert.ok(context.indexOf("Your first reply") < context.indexOf("START TEXT (show exactly):"));
+});
+
+test("saving names its place, and a code in the words names it outright", () => {
+  assert.match(INSTRUCTIONS, /always give it the place it belongs to: the narrowest thing that is open \(the part, else the initiative\)/);
+  assert.match(INSTRUCTIONS, /means them \(scope user\)/);
+  assert.match(INSTRUCTIONS, /A code in the person's words names the place outright, whatever is open/);
+  assert.match(INSTRUCTIONS, /"W-56 all services shall be async by default" saves the rule at Workspace W-56/);
+  assert.match(INSTRUCTIONS, /"C-343 is wrong, my dog is Ronald" proposes a change to item C-343/);
+  assert.match(INSTRUCTIONS, /If the person may not write to that place, say so in one plain sentence instead of proposing\./);
+});
+
+test("after a switch the model says where they are and stops", () => {
+  assert.match(INSTRUCTIONS, /After a switch \(a number, a name or a code\), say in one or two plain sentences where they are now and what the brief holds, then stop; never ask what they are working on after a switch/);
 });
 
 test("the stored sign-in is used only while it is good, and only for this plugin", () => {
@@ -162,11 +187,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.6.0", () => {
+test("the instructions explain codes, and the plugin is at 0.6.1", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as C-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.6.0");
+  assert.equal(manifest.version, "0.6.1");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
 

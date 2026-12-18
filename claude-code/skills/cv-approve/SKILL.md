@@ -7,7 +7,7 @@ Review what is waiting for the person's approval in CV, with the tools of the `v
 
 1. Call `tray_list`.
 2. If nothing is waiting, say "Nothing is waiting for you." and stop.
-3. Show them everything as a tree, in this order: them or their company, then the company's teams (`groups`), then Workspace, then initiative, then its components or areas. Use the word in the initiative's `levelLabel` for that last level, and never say "spec". One numbered line per item: its text, then who suggested it (`by`) and how long ago (`at`). Show each item's code (`code`) after its text. Do not merge items or leave any out.
+3. Show them everything as a tree, in this order: them or their company, then the company's teams (`groups`), then Workspace, then initiative, then its components or areas. Use the word in the initiative's `levelLabel` for that last level, and never say "spec". One numbered line per item: its text, then who suggested it (`by`) and how long ago (`at`). Show each item's code (`code`) after its text. Do not merge items or leave any out. Each waiting item shows where it will apply; say so, and tell the person they may say "approve R-14 at the Workspace" to place it elsewhere.
 4. Under each place keep two separate lists, each in the order it came, and leave out an empty one. First "Changes to the design": items whose `target` is `design`. Then "New rules, lessons and decisions": items whose `target` is `context`.
 5. Show the items under `mechanical` last, under "Tidy-ups", with "Tidying up. The meaning does not change."
 6. An item whose `text` is null cannot be approved here. Show it as "Content not available" and say "1 item cannot be read and is left out.", with the real count.

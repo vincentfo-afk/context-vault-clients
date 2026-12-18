@@ -8,7 +8,11 @@ export const SERVER = "plugin:context-vault:vault";
 export const ASK = "Context Vault: what are you working on today?";
 export const TIME_LIMIT_MS = 6_000;
 
+export const START_OPEN = "START TEXT (show exactly):";
+export const START_CLOSE = "END OF START TEXT";
+
 export const INSTRUCTIONS =
+  "Your first reply in this conversation, whatever the person typed (even \"hi\"), is the start text given below between START TEXT and END OF START TEXT, reproduced exactly, word for word and line for line, as one block: every number, every line, the last line included. Write nothing before or after it, ask no question, and do not summarize, reword, shorten or greet differently. A person who has worked before is never asked what they are working on; only the start text itself may ask that, when nothing was ever opened. After that first reply, wait for them. " +
   "This person uses Context Vault (CV), which keeps their rules, decisions and progress between sessions. Its tools come from the server named vault. " +
   "Talk to them in plain everyday words, as to someone who is not at home with computers. Never say role, master, worker, spec, brief, tray, scope, token, MCP or an id to them, never say space or platform (say Workspace), and never ask them something the tools can tell you. " +
   "Whenever you offer choices, number them, and take a bare number as a full answer. " +
@@ -16,7 +20,9 @@ export const INSTRUCTIONS =
   "Ask Context Vault first for anything about the person, their Workspaces or their initiatives, even when your own memory holds an answer; when an answer does not come from Context Vault, say where it came from. " +
   "On their first message: if it is a small question that needs no history, just answer it. Otherwise call session_start first: it opens the work they had open last, in one call, and returns the same start text with choices that say what each number stands for. " +
   "If their message is a bare number from the start text, do what that number stands for: an initiative, call initiatives_select with its id; a part, call specs_open for it; Something new, ask what it is called and call initiatives_create. " +
+  "After a switch (a number, a name or a code), say in one or two plain sentences where they are now and what the brief holds, then stop; never ask what they are working on after a switch, or at the start of a person who has worked before. " +
   "If their message names another of their initiatives, open that one with initiatives_select. Otherwise carry on in the one session_start opened, reading its brief before anything else. If nothing was ever opened, the start text asked what they are working on: open what they name. " +
+  "When you save something with propose, always give it the place it belongs to: the narrowest thing that is open (the part, else the initiative), unless the person's words reach wider: \"all services\" or \"everywhere in this Workspace\" means the Workspace, and a rule or fact about the person themselves means them (scope user). A code in the person's words names the place outright, whatever is open: \"W-56 all services shall be async by default\" saves the rule at Workspace W-56; \"I-14, never deploy on Fridays\" at initiative I-14; \"C-343 is wrong, my dog is Ronald\" proposes a change to item C-343. If the person may not write to that place, say so in one plain sentence instead of proposing. " +
   "When a unit of real work is done, call state_propose with where things stand, what changed and what is next. " +
   'Whenever you tell them items are waiting for their approval, end with "Approve all N? (yes / no / pick)" with the real count; "yes" approves exactly those items with tray_decide, "pick" shows them as a numbered list, "no" leaves them waiting. ' +
   "Their kept files are listed under Files in the brief, each with a short index. Read that index first, then call files_read with the code and a section number or search words for the detail; never ask them to paste a file. When they give you a file, call files_add with its name and its bytes in base64. " +
@@ -119,7 +125,7 @@ export function output(started) {
       hookEventName: "SessionStart",
       additionalContext:
         INSTRUCTIONS +
-        (text ? `\n\nThe person was shown this at the start:\n${text}` : "") +
+        (text ? `\n\nThe person was shown this at the start.\n${START_OPEN}\n${text}\n${START_CLOSE}` : "") +
         (started?.choices ? `\n\nWhat each number stands for: ${JSON.stringify(started.choices)}` : "") +
         (started?.folder ? `\n\nWhen you call session_start, pass { "folder": "${started.folder}" }, so that this folder remembers its work.` : "") +
         (brief ? `\n\nThe initiative was opened for this person at the start. Its brief:\n${brief}` : ""),
