@@ -104,7 +104,9 @@ test("saving names its place, and a code in the words names it outright", () => 
 });
 
 test("after a switch the model says where they are and stops", () => {
-  assert.match(INSTRUCTIONS, /After a switch \(a number, a name or a code\), say in one or two plain sentences where they are now and what the brief holds, then stop; never ask what they are working on after a switch/);
+  assert.match(INSTRUCTIONS, /After a switch \(a number, a name or a code\), say where they are now, the Workspace first/);
+  assert.match(INSTRUCTIONS, /You're now in Rooster App › Customer Success\./);
+  assert.match(INSTRUCTIONS, /then stop; never ask what they are working on after a switch/);
 });
 
 test("the stored sign-in is used only while it is good, and only for this plugin", () => {
@@ -187,11 +189,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.6.1", () => {
+test("the instructions explain codes, and the plugin is at 0.6.2", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as C-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.6.1");
+  assert.equal(manifest.version, "0.6.2");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
 

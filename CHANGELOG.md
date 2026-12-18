@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+
+- Cursor and Codex now open the same way as Claude Code.
+- Each Workspace in the start list is its own heading, and the place is named Workspace first ("You're in My Workspace › General.").
+
 ## 0.6.1
 
 - The first answer shows the full start list exactly, with codes.

@@ -2,7 +2,7 @@
 
 Context Vault (CV) keeps your rules, your decisions and where your work stands, and gives them to the AI tools you use. You approve what it keeps, so every new session starts where the last one ended.
 
-This repository holds the plugin for Claude Code and the setup files for Cursor. They connect a tool to your CV. The service itself is not here.
+This repository holds the plugin for Claude Code and the setup files for Cursor and Codex. They connect a tool to your CV. The service itself is not here.
 
 ## Before you start
 
@@ -64,6 +64,10 @@ This removes the plugin from your computer. To end the access as well, open **Co
 ## Cursor
 
 See [cursor/README.md](cursor/README.md). These files are written from Cursor's documentation and have not been tried in the app yet.
+
+## Codex
+
+See [codex/README.md](codex/README.md). It sets up Codex with a `config.toml` entry, a sign-in with `codex mcp login context-vault`, and an `AGENTS.md` that makes Codex open Context Vault first. These files are written from Codex's documentation and have not been tried in the app yet.
 
 ## If something does not work
 
