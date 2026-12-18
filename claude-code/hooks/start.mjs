@@ -81,7 +81,15 @@ export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMI
     }, signal);
     const result = messageOf(answer.text)?.result;
     if (!result || result.isError) return undefined;
-    const started = result.structuredContent ?? JSON.parse((result.content?.[0]?.text ?? "{}").split("\n")[0]);
+    const shown = result.content?.[0]?.text ?? "";
+    let started = result.structuredContent;
+    if (!started) {
+      try {
+        started = JSON.parse(shown.split("\n")[0]);
+      } catch {
+        started = { text: shown };
+      }
+    }
     const data = started.result ?? started;
     if (typeof data?.text !== "string" || data.text === "") return undefined;
     return {
