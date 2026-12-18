@@ -33,7 +33,7 @@ Your browser opens a page named **Approve an AI tool**. Check that it names Clau
 
 ### Use it
 
-Start Claude Code in any folder. Claude asks one question: carry on with the last thing you worked on, or something else?
+Start Claude Code in any folder. Before you type, it says which work it is continuing, for example "Context Vault: continuing Home › Garden. Say so if you want something else.", or asks "What are you working on today?" the first time.
 
 Claude suggests rules, lessons and progress as you work. Nothing is kept until you approve it. To see what is waiting, type:
 

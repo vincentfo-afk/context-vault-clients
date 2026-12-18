@@ -16,7 +16,7 @@ You do this once. It then works in every folder.
 
 ## What you will see
 
-- **At the start:** Claude asks one question: carry on with the last thing you worked on, or something else? For a small question it just answers.
+- **At the start:** before you type, it says which work it is continuing, or asks what you are working on today the first time. For a small question it just answers.
 - **`/cv-approve`:** shows everything waiting for your approval, with design changes marked. You approve all of it, or pick items one by one. If the short form is taken by another command, type `/context-vault:cv-approve`.
 - **After real work:** if several files changed and nothing was recorded, Claude is reminded once to suggest where things stand. Nothing is saved as yours until you approve it.
 

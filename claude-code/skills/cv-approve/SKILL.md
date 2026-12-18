@@ -11,7 +11,7 @@ Review what is waiting for the person's approval in CV, with the tools of the `v
 4. Under each place keep two separate lists, each in the order it came, and leave out an empty one. First "Changes to the design": items whose `target` is `design`. Then "New rules, lessons and decisions": items whose `target` is `context`.
 5. Show the items under `mechanical` last, under "Tidy-ups", with "Tidying up. The meaning does not change."
 6. An item whose `text` is null cannot be approved here. Show it as "Content not available" and say "1 item cannot be read and is left out.", with the real count.
-7. Offer these choices: approve everything shown, approve one place (for example one initiative), accept the tidy-ups, or pick items by number to approve, edit or reject. "Everything shown" does not include the tidy-ups or the items that cannot be read.
+7. Number the items straight through, 1, 2, 3, across every place, so each item has one number. Then offer the choices as a numbered list that goes on after the last item, for example: "Type a number: 6. Approve everything shown 7. Approve everything for one place 8. Accept the tidy-ups", and say that typing an item's number lets them approve, edit or reject that item. A bare number is a full answer. "Everything shown" does not include the tidy-ups or the items that cannot be read.
 8. Before approving more than one item, ask once and wait for their yes: "Approve 5 items? 2 of them change a design." Use the real counts, and leave out the second sentence when no design changes.
 9. Call `tray_decide`.
    - For everything, one place or the tidy-ups: `action` is `approve-all` and `ids` is exactly the ids of the items they said yes to, no more and no fewer.

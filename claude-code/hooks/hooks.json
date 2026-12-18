@@ -1,5 +1,5 @@
 {
-  "description": "Opens each session with one question and reminds the model to record progress.",
+  "description": "Greets each session with the work last opened, or one question, and reminds the model to record progress.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,7 +7,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"This person uses Context Vault (CV), which keeps their rules, decisions and progress between sessions. Its tools come from the server named vault. If their first message is a small question that needs no history, just answer it. Otherwise, before you start the work: 1. Call initiatives_list. 2. Ask exactly one question. If an initiative is marked lastSelected, ask: Continue with that one (say its label, which names the platform and the initiative), or something else? If none is marked, ask: What are you working on today? If they want to see the choices, list every initiative by its label, grouped by platform when there is more than one platform. 3. Call initiatives_select with their answer and read the brief it returns before anything else. For a development initiative, also ask whether they are leading it or working on one component, and which one. If their first message already names the initiative, skip the question and select it. When a unit of real work is done, call state_propose with where things stand, what changed and what is next. When something waits for their approval, say so once and mention the command /cv-approve. Never call it a tray. If the vault tools are missing or ask for sign-in, tell them once to type /mcp, choose vault and sign in, then carry on without it.\"",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/start.mjs"
+            ],
             "timeout": 10
           }
         ]
@@ -17,7 +20,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"This person uses Context Vault (CV), which keeps their rules, decisions and progress between sessions. Its tools come from the server named vault. If their first message is a small question that needs no history, just answer it. Otherwise, before you start the work: 1. Call initiatives_list. 2. Ask exactly one question. If an initiative is marked lastSelected, ask: Continue with that one (say its label, which names the platform and the initiative), or something else? If none is marked, ask: What are you working on today? If they want to see the choices, list every initiative by its label, grouped by platform when there is more than one platform. 3. Call initiatives_select with their answer and read the brief it returns before anything else. For a development initiative, also ask whether they are leading it or working on one component, and which one. If their first message already names the initiative, skip the question and select it. When a unit of real work is done, call state_propose with where things stand, what changed and what is next. When something waits for their approval, say so once and mention the command /cv-approve. Never call it a tray. If the vault tools are missing or ask for sign-in, tell them once to type /mcp, choose vault and sign in, then carry on without it.\"",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/start.mjs"
+            ],
             "timeout": 10
           }
         ]
