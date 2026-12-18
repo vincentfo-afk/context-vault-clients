@@ -115,7 +115,10 @@ test("starting at the vault returns the start message and the brief, closes its 
     }
     return new Response("", { status: 202 });
   };
-  assert.deepEqual(await askLast({ token: "t", url: "https://x/mcp" }, fake), { text: "Hi Vince. You're in Garden (Home).", brief: "THE BRIEF" });
+  const asked = await askLast({ token: "t", url: "https://x/mcp" }, fake);
+  assert.deepEqual(asked, { text: "Hi Vince. You're in Garden (Home).", brief: "THE BRIEF", folder: asked.folder });
+  assert.match(asked.folder, /^[0-9a-f]{16}$/);
+  assert.match(output(asked).hookSpecificOutput.additionalContext, new RegExp(`pass \\{ "folder": "${asked.folder}" \\}`));
   assert.deepEqual(seen, ["initialize", "notifications/initialized", "tools/call", "DELETE"]);
   assert.equal(called.name, "session.start");
   assert.deepEqual(Object.keys(called.arguments), ["folder"]);
@@ -130,7 +133,7 @@ test("starting at the vault returns the start message and the brief, closes its 
     }
     return reply({ jsonrpc: "2.0", id: 1, result: {} });
   };
-  assert.deepEqual(await askLast({ token: "t", url: "https://x/mcp" }, textForm), { text: "What are you working on today?" });
+  assert.deepEqual(await askLast({ token: "t", url: "https://x/mcp" }, textForm), { text: "What are you working on today?", folder: asked.folder });
   assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, async () => new Response("", { status: 401 })), undefined);
   assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, async () => { throw new Error("offline"); }), undefined);
 });

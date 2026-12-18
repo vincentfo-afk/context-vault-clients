@@ -96,6 +96,7 @@ export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMI
       text: data.text,
       ...(typeof data.brief === "string" && data.brief !== "" ? { brief: data.brief } : {}),
       ...(Array.isArray(data.choices) ? { choices: data.choices } : {}),
+      folder: folderKey(process.cwd()),
     };
   } catch {
     return undefined;
@@ -117,6 +118,7 @@ export function output(started) {
         INSTRUCTIONS +
         (text ? `\n\nThe person was shown this at the start:\n${text}` : "") +
         (started?.choices ? `\n\nWhat each number stands for: ${JSON.stringify(started.choices)}` : "") +
+        (started?.folder ? `\n\nWhen you call session_start, pass { "folder": "${started.folder}" }, so that this folder remembers its work.` : "") +
         (brief ? `\n\nThe initiative was opened for this person at the start. Its brief:\n${brief}` : ""),
     },
   };

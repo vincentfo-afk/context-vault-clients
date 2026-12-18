@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Each folder remembers its own work: Claude Code opens the initiative you last had open in that folder.
+- What you see at the start is plain words only.
+
 ## 0.3.0
 
 - The start opens your last work in one call and greets you: "Hi Vince. You're in Garden (Family).", with the numbered list of your Workspaces and initiatives and "<- you are here".
