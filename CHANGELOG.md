@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Give Claude a file (Word, PowerPoint, Excel, PDF or text) and Context Vault keeps it for you, with a short index of what is in it.
+- Claude reads the index first and opens only the part it needs; you never have to paste a file in.
+
 ## 0.5.0
 
 - Start something new from text you type or a file you give (Word, PDF or text), and add a part to an initiative the same way.

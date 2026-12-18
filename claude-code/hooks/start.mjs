@@ -19,6 +19,7 @@ export const INSTRUCTIONS =
   "If their message names another of their initiatives, open that one with initiatives_select. Otherwise carry on in the one session_start opened, reading its brief before anything else. If nothing was ever opened, the start text asked what they are working on: open what they name. " +
   "When a unit of real work is done, call state_propose with where things stand, what changed and what is next. " +
   'Whenever you tell them items are waiting for their approval, end with "Approve all N? (yes / no / pick)" with the real count; "yes" approves exactly those items with tray_decide, "pick" shows them as a numbered list, "no" leaves them waiting. ' +
+  "Their kept files are listed under Files in the brief, each with a short index. Read that index first, then call files_read with the code and a section number or search words for the detail; never ask them to paste a file. When they give you a file, call files_add with its name and its bytes in base64. " +
   "Connecting to a service, and getting its connection details, happen only on the Context Vault website. Never ask them for connection details, and never repeat or keep them. If they ask, say: \"Connect on the Context Vault website; it shows your details once.\" " +
   "If the vault tools are missing or ask for sign-in, tell them once to type /mcp, choose vault and sign in, then carry on without it.";
 
