@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -9,30 +10,19 @@ export const TIME_LIMIT_MS = 6_000;
 
 export const INSTRUCTIONS =
   "This person uses Context Vault (CV), which keeps their rules, decisions and progress between sessions. Its tools come from the server named vault. " +
-  "Talk to them in plain everyday words, as to someone who is not at home with computers. Never say role, master, worker, spec, brief, tray, scope, token, MCP or an id to them, and never ask them something the tools can tell you. " +
+  "Talk to them in plain everyday words, as to someone who is not at home with computers. Never say role, master, worker, spec, brief, tray, scope, token, MCP or an id to them, never say space or platform (say Workspace), and never ask them something the tools can tell you. " +
   "Whenever you offer choices, number them, and take a bare number as a full answer. " +
-  "On their first message: if it is a small question that needs no history, just answer it. Otherwise call initiatives_list first. " +
-  "If they were shown a numbered list at the start (below), a bare number picks from it; Something new means call initiatives_create after asking what it is called. " +
-  "If their message names one of their initiatives, open that one. Else, if one is marked lastSelected, open it without asking. Else show their initiatives as a numbered list by label, grouped by platform when there are several, with Something new last, and let them pick. " +
-  "Open an initiative by calling initiatives_select with its id and nothing else. If what it returns lists parts of the initiative (its components or areas, named by the initiative's levelLabel), show one numbered list and let them pick: 1. The whole initiative, then each part as label word and name, for example Component: Order page. The whole initiative: carry on as opened. A part: call specs_open with that part. If it lists no parts, go straight in without a question. If the list from initiatives_list names the only parts they may work on, show those parts the same way and open the one they pick. " +
-  "Then tell them in one plain sentence what you opened, read what it returns before anything else, and do what they asked. " +
-  "When a unit of real work is done, call state_propose with where things stand, what changed and what is next. When something waits for their approval, say so once and mention /cv-approve. " +
+  "Ask Context Vault first for anything about the person, their Workspaces or their initiatives, even when your own memory holds an answer; when an answer does not come from Context Vault, say where it came from. " +
+  "On their first message: if it is a small question that needs no history, just answer it. Otherwise call session_start first: it opens the work they had open last, in one call, and returns the same start text with choices that say what each number stands for. " +
+  "If their message is a bare number from the start text, do what that number stands for: an initiative, call initiatives_select with its id; a part, call specs_open for it; Something new, ask what it is called and call initiatives_create. " +
+  "If their message names another of their initiatives, open that one with initiatives_select. Otherwise carry on in the one session_start opened, reading its brief before anything else. If nothing was ever opened, the start text asked what they are working on: open what they name. " +
+  "When a unit of real work is done, call state_propose with where things stand, what changed and what is next. " +
+  'Whenever you tell them items are waiting for their approval, end with "Approve all N? (yes / no / pick)" with the real count; "yes" approves exactly those items with tray_decide, "pick" shows them as a numbered list, "no" leaves them waiting. ' +
   "If the vault tools are missing or ask for sign-in, tell them once to type /mcp, choose vault and sign in, then carry on without it.";
 
-/** The numbered start list: the remembered initiative first, the others by platform, then Something new. */
-export function menu(listed) {
-  const all = [
-    ...(listed?.initiatives ?? []),
-    ...(listed?.platforms ?? []).flatMap((platform) => platform?.initiatives ?? []),
-  ].filter((item) => typeof item?.label === "string");
-  if (all.length === 0) return undefined;
-  const last = all.find((item) => item.lastSelected === true);
-  const others = all.filter((item) => item !== last).map((item) => item.label);
-  const lines = [...(last ? [`Continue with ${last.label}`] : []), ...others, "Something new"].map((text, index) => `${index + 1}. ${text}`);
-  const head = last
-    ? `Context Vault: type a number, or just start, and you carry on with ${last.label}.`
-    : "Context Vault: what are you working on today? Type a number.";
-  return [head, ...lines].join("\n");
+/** A short opaque key of a working folder; the path itself never leaves the machine. */
+export function folderKey(path) {
+  return createHash("sha256").update(path).digest("hex").slice(0, 16);
 }
 
 /** The sign-in Claude Code keeps for this plugin, when it is still good for a few seconds more. */
@@ -68,7 +58,7 @@ async function call(fetchImpl, url, headers, body, signal) {
   return { response, text: await response.text() };
 }
 
-/** Asks the vault which initiative was open last; any failure means "not known". */
+/** Starts the session at the vault and returns the start message and the brief; any failure means "not known". */
 export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMIT_MS) {
   const signal = AbortSignal.timeout(timeLimitMs);
   let session;
@@ -87,12 +77,18 @@ export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMI
       jsonrpc: "2.0",
       id: 2,
       method: "tools/call",
-      params: { name: "initiatives.list", arguments: {} },
+      params: { name: "session.start", arguments: { folder: folderKey(process.cwd()) } },
     }, signal);
     const result = messageOf(answer.text)?.result;
     if (!result || result.isError) return undefined;
-    const listed = result.structuredContent ?? JSON.parse(result.content?.[0]?.text ?? "{}");
-    return menu(listed.result ?? listed);
+    const started = result.structuredContent ?? JSON.parse((result.content?.[0]?.text ?? "{}").split("\n")[0]);
+    const data = started.result ?? started;
+    if (typeof data?.text !== "string" || data.text === "") return undefined;
+    return {
+      text: data.text,
+      ...(typeof data.brief === "string" && data.brief !== "" ? { brief: data.brief } : {}),
+      ...(Array.isArray(data.choices) ? { choices: data.choices } : {}),
+    };
   } catch {
     return undefined;
   } finally {
@@ -102,12 +98,18 @@ export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMI
   }
 }
 
-export function output(shown) {
+export function output(started) {
+  const text = started?.text;
+  const brief = started?.brief;
   return {
-    systemMessage: shown ?? ASK,
+    systemMessage: text || ASK,
     hookSpecificOutput: {
       hookEventName: "SessionStart",
-      additionalContext: shown ? `${INSTRUCTIONS}\n\nThe person was shown this list at the start:\n${shown}` : INSTRUCTIONS,
+      additionalContext:
+        INSTRUCTIONS +
+        (text ? `\n\nThe person was shown this at the start:\n${text}` : "") +
+        (started?.choices ? `\n\nWhat each number stands for: ${JSON.stringify(started.choices)}` : "") +
+        (brief ? `\n\nThe initiative was opened for this person at the start. Its brief:\n${brief}` : ""),
     },
   };
 }
@@ -123,6 +125,6 @@ function readCredentials() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const signIn = storedSignIn(readCredentials());
-  const shown = signIn ? await askLast(signIn).catch(() => undefined) : undefined;
-  process.stdout.write(JSON.stringify(output(shown)));
+  const started = signIn ? await askLast(signIn).catch(() => undefined) : undefined;
+  process.stdout.write(JSON.stringify(output(started)));
 }

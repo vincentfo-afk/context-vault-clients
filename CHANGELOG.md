@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- The start opens your last work in one call and greets you: "Hi Vince. You're in Garden (Family).", with the numbered list of your Workspaces and initiatives and "<- you are here".
+- When something waits for your approval, Claude asks "Approve all N? (yes / no / pick)".
+- Claude asks Context Vault first about you and your work, and says where an answer came from when it is not from Context Vault.
+- People read "Workspace" everywhere.
+
 ## 0.2.0
 
 - Before you type, Claude Code says which work it is continuing, or asks what you are working on today. It opens your last work without asking, and never asks whether you lead it.

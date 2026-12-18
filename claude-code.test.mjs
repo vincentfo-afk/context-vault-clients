@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { REASON, decide, shouldRemind } from "./claude-code/hooks/stop.mjs";
-import { SERVER, askLast, menu, output, storedSignIn } from "./claude-code/hooks/start.mjs";
+import { INSTRUCTIONS, SERVER, askLast, folderKey, output, storedSignIn } from "./claude-code/hooks/start.mjs";
 
 const VAULT = "mcp__plugin_context-vault_vault__";
 const use = (...names) =>
@@ -63,16 +63,23 @@ test("the program answers on stdout and never fails", () => {
 });
 
 test("the start greets with the work last opened, or asks one plain question", () => {
-  assert.equal(output("Context Vault: list").systemMessage, "Context Vault: list");
-  assert.match(output("Context Vault: list").hookSpecificOutput.additionalContext, /shown this list at the start:\nContext Vault: list$/);
+  const started = output({ text: "Hi Vince. You're in Alpha (Home).", brief: "THE BRIEF" });
+  assert.equal(started.systemMessage, "Hi Vince. You're in Alpha (Home).");
+  assert.match(started.hookSpecificOutput.additionalContext, /\n\nThe person was shown this at the start:\nHi Vince\. You're in Alpha \(Home\)\.\n\nThe initiative was opened for this person at the start\. Its brief:\nTHE BRIEF$/);
+  assert.ok(started.hookSpecificOutput.additionalContext.startsWith(INSTRUCTIONS));
+  const asked = output({ text: "What are you working on today?" }).hookSpecificOutput.additionalContext;
+  assert.match(asked, /shown this at the start:\nWhat are you working on today\?$/);
+  assert.doesNotMatch(asked, /was opened for this person/);
+  assert.equal(output(undefined).hookSpecificOutput.additionalContext, INSTRUCTIONS);
   assert.equal(output(undefined).systemMessage, "Context Vault: what are you working on today?");
   assert.match(output(undefined).hookSpecificOutput.additionalContext, /bare number as a full answer/);
   const told = output(undefined).hookSpecificOutput;
   assert.equal(told.hookEventName, "SessionStart");
-  assert.match(told.additionalContext, /without asking/);
+  assert.match(told.additionalContext, /call session_start first/);
   assert.match(told.additionalContext, /Never say role, master, worker, spec, brief, tray, scope, token, MCP or an id/);
   assert.doesNotMatch(told.additionalContext, /leading it or working/);
-  assert.match(told.additionalContext, /1\. The whole initiative/);
+  assert.match(told.additionalContext, /Approve all N\? \(yes \/ no \/ pick\)/);
+  assert.match(told.additionalContext, /Ask Context Vault first/);
 });
 
 test("the stored sign-in is used only while it is good, and only for this plugin", () => {
@@ -85,37 +92,45 @@ test("the stored sign-in is used only while it is good, and only for this plugin
   assert.equal(storedSignIn(undefined, now), undefined);
 });
 
-test("the start list is numbered: the remembered one first, the others, then Something new", () => {
-  const listed = { platforms: [
-    { initiatives: [{ label: "Home › Garden", lastSelected: false }, { label: "Home › School", lastSelected: true }] },
-    { initiatives: [{ label: "Shop › Orders", lastSelected: false }] },
-  ] };
-  assert.equal(menu(listed), [
-    "Context Vault: type a number, or just start, and you carry on with Home › School.",
-    "1. Continue with Home › School",
-    "2. Home › Garden",
-    "3. Shop › Orders",
-    "4. Something new",
-  ].join("\n"));
-  assert.equal(menu({ initiatives: [{ label: "A › B", lastSelected: false }] }), "Context Vault: what are you working on today? Type a number.\n1. A › B\n2. Something new");
-  assert.equal(menu({ initiatives: [] }), undefined);
+test("the folder key is 16 hex characters of a hash, never the path", () => {
+  const key = folderKey(process.cwd());
+  assert.match(key, /^[0-9a-f]{16}$/);
+  assert.ok(!key.includes(process.cwd()));
+  assert.equal(folderKey(process.cwd()), key);
+  assert.notEqual(folderKey(`${process.cwd()}-other`), key);
 });
 
-test("asking the vault reads the list, closes its own connection, and any failure means not known", async () => {
+test("starting at the vault returns the start message and the brief, closes its own connection, and any failure means not known", async () => {
   const seen = [];
+  let called;
   const reply = (body, headers = {}) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status: 200, headers });
   const fake = async (url, init) => {
     const body = init.body ? JSON.parse(init.body) : undefined;
     seen.push(init.method === "DELETE" ? "DELETE" : body.method);
     if (body?.method === "initialize") return reply({ jsonrpc: "2.0", id: 1, result: {} }, { "mcp-session-id": "s1" });
     if (body?.method === "tools/call") {
-      const result = { structuredContent: { platforms: [{ initiatives: [{ label: "Home › Garden", lastSelected: true }] }], meta: {} } };
+      called = body.params;
+      const result = { structuredContent: { text: "Hi Vince. You're in Garden (Home).", brief: "THE BRIEF", sessionId: "s-1", meta: {} } };
       return reply(`event: message\ndata: ${JSON.stringify({ jsonrpc: "2.0", id: 2, result })}\n\n`);
     }
     return new Response("", { status: 202 });
   };
-  assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, fake), "Context Vault: type a number, or just start, and you carry on with Home › Garden.\n1. Continue with Home › Garden\n2. Something new");
+  assert.deepEqual(await askLast({ token: "t", url: "https://x/mcp" }, fake), { text: "Hi Vince. You're in Garden (Home).", brief: "THE BRIEF" });
   assert.deepEqual(seen, ["initialize", "notifications/initialized", "tools/call", "DELETE"]);
+  assert.equal(called.name, "session.start");
+  assert.deepEqual(Object.keys(called.arguments), ["folder"]);
+  assert.match(called.arguments.folder, /^[0-9a-f]{16}$/);
+  assert.ok(!JSON.stringify(called).includes(process.cwd().replaceAll("\\", "\\\\")));
+  assert.ok(!JSON.stringify(called).includes(process.cwd()));
+  const textForm = async (url, init) => {
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    if (body?.method === "tools/call") {
+      const content = [{ type: "text", text: `${JSON.stringify({ text: "What are you working on today?", meta: {} })}\nmeta: 0 changes, tray 0` }];
+      return reply({ jsonrpc: "2.0", id: 2, result: { content } });
+    }
+    return reply({ jsonrpc: "2.0", id: 1, result: {} });
+  };
+  assert.deepEqual(await askLast({ token: "t", url: "https://x/mcp" }, textForm), { text: "What are you working on today?" });
   assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, async () => new Response("", { status: 401 })), undefined);
   assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, async () => { throw new Error("offline"); }), undefined);
 });

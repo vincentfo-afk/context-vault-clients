@@ -7,7 +7,7 @@ Review what is waiting for the person's approval in CV, with the tools of the `v
 
 1. Call `tray_list`.
 2. If nothing is waiting, say "Nothing is waiting for you." and stop.
-3. Show them everything as a tree, in this order: them or their company, then the company's teams (`groups`), then platform, then initiative, then its components or areas. Use the word in the initiative's `levelLabel` for that last level, and never say "spec". One numbered line per item: its text, then who suggested it (`by`) and how long ago (`at`). Do not merge items or leave any out.
+3. Show them everything as a tree, in this order: them or their company, then the company's teams (`groups`), then Workspace, then initiative, then its components or areas. Use the word in the initiative's `levelLabel` for that last level, and never say "spec". One numbered line per item: its text, then who suggested it (`by`) and how long ago (`at`). Do not merge items or leave any out.
 4. Under each place keep two separate lists, each in the order it came, and leave out an empty one. First "Changes to the design": items whose `target` is `design`. Then "New rules, lessons and decisions": items whose `target` is `context`.
 5. Show the items under `mechanical` last, under "Tidy-ups", with "Tidying up. The meaning does not change."
 6. An item whose `text` is null cannot be approved here. Show it as "Content not available" and say "1 item cannot be read and is left out.", with the real count.
@@ -22,3 +22,5 @@ Review what is waiting for the person's approval in CV, with the tools of the `v
 If they ask why something was suggested, say that the reason is in CV: open Approve context and choose the item.
 
 Never approve anything they have not seen.
+
+Whenever you tell the person that items are waiting for their approval, end with "Approve all N? (yes / no / pick)" with the real count. "yes" approves exactly those N items with tray.decide; "pick" shows them as a numbered list; "no" leaves them waiting. Asked about themselves, their Workspaces or their initiatives, ask Context Vault first, before your own memory, and say where an answer came from when it is not from Context Vault.
