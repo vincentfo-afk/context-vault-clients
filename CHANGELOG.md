@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3
+
+- Examples in the instructions use a made-up name.
+
 ## 0.6.2
 
 - Cursor and Codex now open the same way as Claude Code.
