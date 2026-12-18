@@ -161,3 +161,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
     assert.doesNotMatch(text.replaceAll('never say "spec"', "").replace(/`?specs[._](open|write)`?/g, ""), /\bspecs?\b/i, name);
   }
 });
+
+test("the instructions explain codes, and the plugin is at 0.4.0", () => {
+  assert.match(INSTRUCTIONS, /Each item may carry a code such as C-343 or I-14\./);
+  assert.match(INSTRUCTIONS, /pass it as the id\./);
+  const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
+  assert.equal(manifest.version, "0.4.0");
+  assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.4\.0$/m);
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Items carry short codes such as C-343: you can approve or open something by its code.
+- Lists of what waits, search results and notes show plain words.
+
 ## 0.3.2
 
 - Each folder remembers its own work: Claude Code opens the initiative you last had open in that folder.
