@@ -105,7 +105,7 @@ test("saving names its place, and a code in the words names it outright", () => 
 
 test("after a switch the model says where they are and stops", () => {
   assert.match(INSTRUCTIONS, /After a switch \(a number, a name or a code\), say where they are now, the Workspace first/);
-  assert.match(INSTRUCTIONS, /You're now in Rooster App › Customer Success\./);
+  assert.match(INSTRUCTIONS, /You're now in Harbor App › Customer Success\./);
   assert.match(INSTRUCTIONS, /then stop; never ask what they are working on after a switch/);
 });
 
