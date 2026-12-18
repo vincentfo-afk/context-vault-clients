@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Start something new from text you type or a file you give (Word, PDF or text), and add a part to an initiative the same way.
+- Delete an initiative or a part after Claude asks you. You can undo it for 30 days on the website.
+- Connecting to a service happens on the Context Vault website only. Claude never asks you for connection details.
+
 ## 0.4.0
 
 - Items carry short codes such as C-343: you can approve or open something by its code.

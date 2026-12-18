@@ -162,10 +162,18 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.4.0", () => {
+test("the instructions explain codes, and the plugin is at 0.5.0", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as C-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.4.0");
-  assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.4\.0$/m);
+  assert.equal(manifest.version, "0.5.0");
+  assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
+});
+
+test("the instructions send connecting to the website and leave out the first-text and delete sentences", () => {
+  assert.match(INSTRUCTIONS, /happen only on the Context Vault website\./);
+  assert.match(INSTRUCTIONS, /Never ask them for connection details, and never repeat or keep them\./);
+  assert.match(INSTRUCTIONS, /Connect on the Context Vault website; it shows your details once\./);
+  assert.doesNotMatch(INSTRUCTIONS, /Type it, or give me the file\./);
+  assert.doesNotMatch(INSTRUCTIONS, /Delete \{name\}/);
 });
