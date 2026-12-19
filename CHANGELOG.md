@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Notes (N-31) replace context items, and decisions are called Decisions; the approval list shows Rules, Notes, then Decisions.
+
 ## 0.7.0
 
 - Context Vault has its own address now, and the plugin knows it: you no longer copy or paste an address when you install.

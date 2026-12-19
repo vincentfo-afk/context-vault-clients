@@ -17,7 +17,7 @@ You do this once. It then works in every folder.
 ## What you will see
 
 - **At the start:** before you type, it says which work it is continuing, or asks what you are working on today the first time. For a small question it just answers.
-- **`/cv-approve`:** shows everything waiting for your approval, with design changes marked. You approve all of it, or pick items one by one. If the short form is taken by another command, type `/context-vault:cv-approve`.
+- **`/cv-approve`:** shows everything waiting for your approval, with decisions marked. You approve all of it, or pick items one by one. If the short form is taken by another command, type `/context-vault:cv-approve`.
 - **After real work:** if several files changed and nothing was recorded, Claude is reminded once to suggest where things stand. Nothing is saved as yours until you approve it.
 
 ## What it does on your computer
@@ -30,4 +30,4 @@ You do this once. It then works in every folder.
 
 - `claude mcp list` shows whether the vault is connected.
 - `claude plugin update context-vault@context-vault` gets the newest version. Restart Claude Code after it.
-- `claude plugin uninstall context-vault@context-vault` removes it. To end the connection as well, open **Connect an AI tool** in CV and choose **Disconnect**. A connection stops within 15 minutes.
+- `claude plugin uninstall context-vault@context-vault` removes it. To end the connection as well, open **Set up AI** in CV and choose **Disconnect**. A connection stops within 15 minutes.

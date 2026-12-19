@@ -99,7 +99,7 @@ test("saving names its place, and a code in the words names it outright", () => 
   assert.match(INSTRUCTIONS, /means them \(scope user\)/);
   assert.match(INSTRUCTIONS, /A code in the person's words names the place outright, whatever is open/);
   assert.match(INSTRUCTIONS, /"W-56 all services shall be async by default" saves the rule at Workspace W-56/);
-  assert.match(INSTRUCTIONS, /"C-343 is wrong, my dog is Ronald" proposes a change to item C-343/);
+  assert.match(INSTRUCTIONS, /"N-343 is wrong, my dog is Ronald" proposes a change to item N-343/);
   assert.match(INSTRUCTIONS, /If the person may not write to that place, say so in one plain sentence instead of proposing\./);
 });
 
@@ -191,11 +191,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.7.0", () => {
-  assert.match(INSTRUCTIONS, /Each item may carry a code such as C-343 or I-14\./);
+test("the instructions explain codes, and the plugin is at 0.7.1", () => {
+  assert.match(INSTRUCTIONS, /Each item may carry a code such as N-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.0");
+  assert.equal(manifest.version, "0.7.1");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
 

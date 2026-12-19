@@ -7,7 +7,7 @@ This repository holds the plugin for Claude Code and the setup files for Cursor 
 ## Before you start
 
 - **A CV account.** Ask the person who told you about CV to invite you. You get an email that says where to sign in. Enter your address there, and a sign-in link comes by email. There is no public sign-up.
-- **Your address.** Sign in to CV in your browser and open **Connect an AI tool**. The address there ends in `/mcp`.
+- **Your address.** The Claude Code plugin, Cursor and Codex files already carry it. For other tools, open **Set up AI** in CV; the address there ends in `/mcp`.
 - **Claude Code**, tried with version 2.1.351, and Node.js for one small reminder. Without Node.js the rest still works.
 
 ## Claude Code
@@ -59,7 +59,7 @@ claude plugin uninstall context-vault@context-vault
 claude plugin marketplace remove context-vault
 ```
 
-This removes the plugin from your computer. To end the access as well, open **Connect an AI tool** in CV and choose **Disconnect**. The tool stops within 15 minutes.
+This removes the plugin from your computer. To end the access as well, open **Set up AI** in CV and choose **Disconnect**. The tool stops within 15 minutes.
 
 ## Cursor
 
