@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2
+
+- Claude no longer asks you to approve items that were already approved in another session or on the website: it checks what is waiting each time before asking.
+- The Set up AI page can show which computer each Claude Code connection is on.
+
 ## 0.7.1
 
 - Notes (N-31) replace context items, and decisions are called Decisions; the approval list shows Rules, Notes, then Decisions.

@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { REASON, decide, shouldRemind } from "./claude-code/hooks/stop.mjs";
-import { INSTRUCTIONS, SERVER, askLast, folderKey, output, storedSignIn } from "./claude-code/hooks/start.mjs";
+import { hostname } from "node:os";
+import { INSTRUCTIONS, SERVER, askLast, deviceName, folderKey, output, storedSignIn } from "./claude-code/hooks/start.mjs";
 
 const VAULT = "mcp__plugin_context-vault_vault__";
 const use = (...names) =>
@@ -165,6 +166,26 @@ test("starting at the vault returns the start message and the brief, closes its 
   assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, async () => { throw new Error("offline"); }), undefined);
 });
 
+test("every request to the vault names this computer, one line of at most 64 characters", async () => {
+  const sent = [];
+  const fake = async (url, init) => {
+    sent.push(init.headers);
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    if (body?.method === "initialize") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), { status: 200, headers: { "mcp-session-id": "s1" } });
+    return new Response("", { status: 202 });
+  };
+  await askLast({ token: "t", url: "https://x/mcp" }, fake);
+  assert.ok(sent.length >= 3);
+  const name = deviceName();
+  assert.equal(name, hostname().replace(/[\r\n]+/g, " ").trim().slice(0, 64).trim());
+  assert.ok(name.length <= 64 && !/[\r\n]/.test(name));
+  for (const headers of sent) {
+    if (name) assert.equal(headers["x-cv-device"], name);
+    else assert.equal("x-cv-device" in headers, false);
+    assert.equal(headers.authorization, "Bearer t");
+  }
+});
+
 test("the start program always answers, also with no sign-in at all", () => {
   const program = fileURLToPath(new URL("./claude-code/hooks/start.mjs", import.meta.url));
   const folder = mkdtempSync(join(tmpdir(), "cv-"));
@@ -191,11 +212,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.7.1", () => {
+test("the instructions explain codes, and the plugin is at 0.7.2", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as N-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.1");
+  assert.equal(manifest.version, "0.7.2");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
 

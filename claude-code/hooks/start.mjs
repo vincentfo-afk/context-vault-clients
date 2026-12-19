@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,7 +24,7 @@ export const INSTRUCTIONS =
   "If their message names another of their initiatives, open that one with initiatives_select. Otherwise carry on in the one session_start opened, reading its brief before anything else. If nothing was ever opened, the start text asked what they are working on: open what they name. " +
   "When you save something with propose, always give it the place it belongs to: the narrowest thing that is open (the part, else the initiative), unless the person's words reach wider: \"all services\" or \"everywhere in this Workspace\" means the Workspace, and a rule or fact about the person themselves means them (scope user). A code in the person's words names the place outright, whatever is open: \"W-56 all services shall be async by default\" saves the rule at Workspace W-56; \"I-14, never deploy on Fridays\" at initiative I-14; \"N-343 is wrong, my dog is Ronald\" proposes a change to item N-343. If the person may not write to that place, say so in one plain sentence instead of proposing. " +
   "When a unit of real work is done, call state_propose with where things stand, what changed and what is next. " +
-  'Whenever you tell them items are waiting for their approval, end with "Approve all N? (yes / no / pick)" with the real count; "yes" approves exactly those items with tray_decide, "pick" shows them as a numbered list, "no" leaves them waiting. ' +
+  'Whenever you tell them items are waiting for their approval, list what is waiting fresh first (tray_list) and end with "Approve all N? (yes / no / pick)" with the count it just returned, never a count from earlier in the conversation, since items are often approved elsewhere in between; "yes" approves exactly those items with tray_decide, "pick" shows them as a numbered list, "no" leaves them waiting. ' +
   "Their kept files are listed under Files in the brief, each with a short index. Read that index first, then call files_read with the code and a section number or search words for the detail; never ask them to paste a file. When they give you a file, call files_add with its name and its bytes in base64. When they say where a file belongs (\"put it in Plans\"), pass that as folder. " +
   "Connecting to a service, and getting its connection details, happen only on the Context Vault website. Never ask them for connection details, and never repeat or keep them. If they ask, say: \"Connect on the Context Vault website; it shows your details once.\" " +
   "If the vault tools are missing or ask for sign-in, tell them once to type /mcp, choose vault and sign in, then carry on without it.";
@@ -49,6 +49,15 @@ export function storedSignIn(credentials, now = Date.now()) {
   return undefined;
 }
 
+/** This computer's name for the Set up AI page: one line, at most 64 characters, empty when unknown. */
+export function deviceName() {
+  try {
+    return hostname().replace(/[\r\n]+/g, " ").trim().slice(0, 64).trim();
+  } catch {
+    return "";
+  }
+}
+
 function messageOf(text) {
   for (const line of text.split("\n")) {
     if (line.startsWith("data:")) return JSON.parse(line.slice(5));
@@ -71,7 +80,8 @@ async function call(fetchImpl, url, headers, body, signal) {
 export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMIT_MS) {
   const signal = AbortSignal.timeout(timeLimitMs);
   let session;
-  const auth = { authorization: `Bearer ${signIn.token}` };
+  const device = deviceName();
+  const auth = { authorization: `Bearer ${signIn.token}`, ...(device ? { "x-cv-device": device } : {}) };
   try {
     const opened = await call(fetchImpl, signIn.url, auth, {
       jsonrpc: "2.0",
