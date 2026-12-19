@@ -1,2 +1,2 @@
 [mcp_servers.context-vault]
-url = "{address}"
+url = "https://mcp.contextvault.fournieradvisors.com/mcp"

@@ -2,7 +2,7 @@
   "mcpServers": {
     "vault": {
       "type": "http",
-      "url": "${user_config.address}"
+      "url": "https://mcp.contextvault.fournieradvisors.com/mcp"
     }
   }
 }

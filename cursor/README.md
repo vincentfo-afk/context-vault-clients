@@ -4,11 +4,9 @@ Connects Cursor to your Context Vault (CV), so its agent knows your rules, your 
 
 ## Set up
 
-1. Copy your address from **Connect an AI tool** in CV. It ends in `/mcp`.
-2. Open the file `.cursor/mcp.json` in your home folder. If there is none, copy the one from here. If there is one, add the `context-vault` part to it.
-3. Put your address where it says `PASTE-YOUR-CONTEXT-VAULT-ADDRESS`.
-4. Copy `.cursor/rules/context-vault.mdc` into the `.cursor/rules` folder of each project where you want it.
-5. Open **Customize** in the sidebar to see the server and turn it on or off. Cursor signs you in through your browser.
+1. Open the file `.cursor/mcp.json` in your home folder. If there is none, copy the one from here. If there is one, add the `context-vault` part to it. It already holds CV's address.
+2. Copy `.cursor/rules/context-vault.mdc` into the `.cursor/rules` folder of each project where you want it.
+3. Open **Customize** in the sidebar to see the server and turn it on or off. Cursor signs you in through your browser.
 
 ## Good to know
 

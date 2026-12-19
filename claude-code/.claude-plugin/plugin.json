@@ -1,18 +1,10 @@
 {
   "name": "context-vault",
   "displayName": "Context Vault",
-  "version": "0.6.3",
+  "version": "0.7.0",
   "description": "Your rules, decisions and progress, in every Claude Code session",
   "author": {
     "name": "Fournier Advisors, LLC"
   },
-  "license": "MIT",
-  "userConfig": {
-    "address": {
-      "type": "string",
-      "title": "Your Context Vault address",
-      "description": "Copy it from Connect an AI tool in Context Vault. It ends in /mcp.",
-      "required": true
-    }
-  }
+  "license": "MIT"
 }

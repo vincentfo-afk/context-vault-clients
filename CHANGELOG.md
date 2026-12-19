@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- Context Vault has its own address now, and the plugin knows it: you no longer copy or paste an address when you install.
+- Cursor and Codex files carry the same address.
+
 ## 0.6.3
 
 - Examples in the instructions use a made-up name.

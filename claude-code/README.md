@@ -4,12 +4,12 @@ Connects Claude Code to your Context Vault (CV), so every session knows your rul
 
 ## Install
 
-You need Claude Code and your CV address. Copy the address from **Connect an AI tool** in CV. It ends in `/mcp`.
+You need Claude Code. The plugin already knows CV's address.
 
 In a terminal:
 
 1. `claude plugin marketplace add vincentfo-afk/context-vault-clients`
-2. `claude plugin install context-vault@context-vault --config address=<your address>`
+2. `claude plugin install context-vault@context-vault`
 3. Start Claude Code, type `/mcp`, choose **plugin:context-vault:vault** and sign in. Your browser opens for this.
 
 You do this once. It then works in every folder.
@@ -29,5 +29,5 @@ You do this once. It then works in every folder.
 ## Check, change or remove
 
 - `claude mcp list` shows whether the vault is connected.
-- `claude plugin install context-vault@context-vault --config address=<new address>` changes the address. Restart Claude Code after it.
+- `claude plugin update context-vault@context-vault` gets the newest version. Restart Claude Code after it.
 - `claude plugin uninstall context-vault@context-vault` removes it. To end the connection as well, open **Connect an AI tool** in CV and choose **Disconnect**. A connection stops within 15 minutes.

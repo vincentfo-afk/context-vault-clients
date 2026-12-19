@@ -173,9 +173,11 @@ test("the start program always answers, also with no sign-in at all", () => {
   assert.equal(JSON.parse(run.stdout).systemMessage, "Context Vault: what are you working on today?");
 });
 
-test("no token, key or fixed address ships in the plugin", () => {
+test("the plugin ships Context Vault's own address and no token or key", () => {
   const mcp = JSON.parse(readFileSync(new URL("./claude-code/.mcp.json", import.meta.url), "utf8"));
-  assert.deepEqual(mcp, { mcpServers: { vault: { type: "http", url: "${user_config.address}" } } });
+  assert.deepEqual(mcp, { mcpServers: { vault: { type: "http", url: "https://mcp.contextvault.fournieradvisors.com/mcp" } } });
+  const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
+  assert.equal(manifest.userConfig, undefined);
 });
 
 test("nothing here names an address of ours, and nothing a person or the model reads says spec", () => {
@@ -189,11 +191,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.6.3", () => {
+test("the instructions explain codes, and the plugin is at 0.7.0", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as C-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.6.3");
+  assert.equal(manifest.version, "0.7.0");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
 

@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "context-vault": {
-      "url": "PASTE-YOUR-CONTEXT-VAULT-ADDRESS"
+      "url": "https://mcp.contextvault.fournieradvisors.com/mcp"
     }
   }
 }

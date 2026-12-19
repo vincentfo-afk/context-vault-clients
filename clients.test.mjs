@@ -22,7 +22,10 @@ test("the cursor rule keeps valid frontmatter", () => {
   assert.match(text, /^---\r?\n[\s\S]*alwaysApply: true\r?\n---\r?\n/);
 });
 
-test("the codex config names the server context-vault with an address", () => {
+test("the codex config and the cursor file name Context Vault's own address", () => {
   const text = readFileSync(new URL("./codex/config.toml", import.meta.url), "utf8");
   assert.match(text, /^\[mcp_servers\.context-vault\]\r?\nurl = /);
+  assert.ok(text.includes('url = "https://mcp.contextvault.fournieradvisors.com/mcp"'));
+  const cursor = JSON.parse(readFileSync(new URL("./cursor/.cursor/mcp.json", import.meta.url), "utf8"));
+  assert.equal(cursor.mcpServers["context-vault"].url, "https://mcp.contextvault.fournieradvisors.com/mcp");
 });
