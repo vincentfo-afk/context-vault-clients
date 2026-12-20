@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3
+
+- When two rules disagree, Claude tells you, names both, and lets the administrator know.
+- Each Claude Code connection still tells Context Vault which computer it is on, so the Set up AI page can show it.
+- Notes, Decisions and Rules are named the same way everywhere.
+
 ## 0.7.2
 
 - Claude no longer asks you to approve items that were already approved in another session or on the website: it checks what is waiting each time before asking.
