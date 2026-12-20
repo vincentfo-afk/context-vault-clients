@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.5
+
+- The start of each session is shorter: decisions already in place show on one line, and a section can say how many items it left out.
+- Claude reads an item in full, by its code, before acting on one that matters to the work.
+
 ## 0.7.4
 
 - Install once. When you sign in you choose which account Claude works in: your own, or a business you belong to. No address to copy.
