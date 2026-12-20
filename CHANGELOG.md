@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.6
+
+- Nothing is left out of what Claude reads at the start any more; a long item may show as its short summary, and Claude reads it in full by its code before acting on it.
+- When Claude saves a long rule, note, decision or story, it writes a short summary with it.
+- Claude follows the decision that replaced an old one, never the old one.
+
 ## 0.7.5
 
 - The start of each session is shorter: decisions already in place show on one line, and a section can say how many items it left out.
