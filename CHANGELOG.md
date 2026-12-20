@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.4
+
+- Install once. When you sign in you choose which account Claude works in: your own, or a business you belong to. No address to copy.
+- A business's own address is only for a second connection, when that business runs one.
+- What Claude says to you uses plain everyday words, the same as the Context Vault website.
+- A second Claude Code session in the same work can join the first as its helper; each says when its piece is done.
+
 ## 0.7.3
 
 - When two rules disagree, Claude tells you, names both, and lets the administrator know.

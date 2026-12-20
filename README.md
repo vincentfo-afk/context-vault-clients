@@ -7,7 +7,7 @@ This repository holds the plugin for Claude Code and the setup files for Cursor 
 ## Before you start
 
 - **A CV account.** Ask the person who told you about CV to invite you. You get an email that says where to sign in. Enter your address there, and a sign-in link comes by email. There is no public sign-up.
-- **Your address.** The Claude Code plugin, Cursor and Codex files already carry it. For other tools, open **Set up AI** in CV; the address there ends in `/mcp`.
+- **No address to copy.** The Claude Code plugin, Cursor and Codex files already carry CV's address. For other tools, open **Set up AI** in CV; the address there ends in `/mcp`.
 - **Claude Code**, tried with version 2.1.351, and Node.js for one small reminder. Without Node.js the rest still works.
 
 ## Claude Code
@@ -18,30 +18,28 @@ In a terminal:
 
 ```
 claude plugin marketplace add vincentfo-afk/context-vault-clients
-claude plugin install context-vault@context-vault --config address=YOUR-ADDRESS
+claude plugin install context-vault@context-vault
 ```
-
-Put your own address in place of `YOUR-ADDRESS`.
 
 ### Sign in
 
-```
-claude mcp login plugin:context-vault:vault
-```
+Start Claude Code, type `/mcp`, choose **plugin:context-vault:vault** and sign in. Your browser opens a page named **Approve an AI tool**. Check that it names Claude Code and shows your email address, then choose **Approve**.
 
-Your browser opens a page named **Approve an AI tool**. Check that it names Claude Code and shows your email address, then choose **Approve**. You do this once.
+You do this once. It then works in every folder. At sign-in you choose which account Claude works in: your own, or a business you belong to. You never install it again to switch.
+
+Only if your business runs its own connection and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it as a second connector with `claude mcp add --transport http context-vault-harbor https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`, then sign in through `/mcp`. It shows only that business's work.
 
 ### Use it
 
 Start Claude Code in any folder. Before you type, it says which work it is continuing, for example "Context Vault: continuing Home › Garden. Say so if you want something else.", or asks "What are you working on today?" the first time.
 
-Claude suggests rules, lessons and progress as you work. Nothing is kept until you approve it. To see what is waiting, type:
+Claude suggests rules, notes, decisions and where your work stands as you go. Nothing is kept until you approve it. To see what is waiting, type:
 
 ```
 /cv-approve
 ```
 
-You see every suggestion and where it would go, with changes to a design listed apart. Approve all of it, one place, or single items. If another command already uses that name, type `/context-vault:cv-approve`.
+You see every suggestion and where it would go, with decisions marked. Approve all of it, one place, or single items. If another command already uses that name, type `/context-vault:cv-approve`.
 
 ### Update
 
@@ -72,7 +70,7 @@ See [codex/README.md](codex/README.md). It sets up Codex with a `config.toml` en
 ## If something does not work
 
 - **Claude does not mention CV:** run `claude mcp list`. The line `plugin:context-vault:vault` should say **Connected**. If it says **Needs authentication**, sign in again.
-- **The address was wrong or has changed:** run the install command again with the right address, then restart Claude Code.
+- **Claude works in the wrong account:** type `/mcp`, choose **plugin:context-vault:vault**, sign out, then sign in again and choose the other account.
 - **Anything else:** open an issue in this repository. Leave out anything private from your CV.
 
 ## What runs on your computer

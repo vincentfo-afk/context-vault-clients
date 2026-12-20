@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 export const CHANGES_WORTH_RECORDING = 3;
 export const REASON =
   "Context Vault: this session changed files since the state was last recorded. " +
-  "If a unit of work is finished, call state_propose with where things stand, what changed and what is next, then stop. " +
+  "If a piece of work is finished, call state_propose with where things stand, what changed and what is next, in plain everyday words, then stop. " +
   "If it is not finished, stop now without recording.";
 
 const CHANGING = new Set(["Edit", "Write", "NotebookEdit"]);

@@ -77,7 +77,7 @@ test("the start greets with the work last opened, or asks one plain question", (
   const told = output(undefined).hookSpecificOutput;
   assert.equal(told.hookEventName, "SessionStart");
   assert.match(told.additionalContext, /call session_start first/);
-  assert.match(told.additionalContext, /Never say role, master, worker, spec, brief, tray, scope, token, MCP or an id/);
+  assert.match(told.additionalContext, /Never say role, master, worker, spec, brief, tray, scope, token, core, edge, MCP or an id/);
   assert.doesNotMatch(told.additionalContext, /leading it or working/);
   assert.match(told.additionalContext, /Approve all N\? \(yes \/ no \/ pick\)/);
   assert.match(told.additionalContext, /Ask Context Vault first/);
@@ -212,11 +212,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.7.3", () => {
+test("the instructions explain codes, and the plugin is at 0.7.4", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as N-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.3");
+  assert.equal(manifest.version, "0.7.4");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
 
@@ -226,4 +226,13 @@ test("the instructions send connecting to the website and leave out the first-te
   assert.match(INSTRUCTIONS, /Connect on the Context Vault website; it shows your details once\./);
   assert.doesNotMatch(INSTRUCTIONS, /Type it, or give me the file\./);
   assert.doesNotMatch(INSTRUCTIONS, /Delete \{name\}/);
+});
+
+test("the README installs once, chooses the account at sign-in and keeps a business address for a second connector", () => {
+  const readme = readFileSync(new URL("./README.md", import.meta.url), "utf8");
+  assert.doesNotMatch(readme, /--config address/);
+  assert.match(readme, /At sign-in you choose which account Claude works in: your own, or a business you belong to\./);
+  assert.match(readme, /add it as a second connector/);
+  assert.match(INSTRUCTIONS, /choose plugin:context-vault:vault and sign in/);
+  assert.match(INSTRUCTIONS, /token, core, edge, MCP/);
 });

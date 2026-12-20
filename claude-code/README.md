@@ -12,7 +12,9 @@ In a terminal:
 2. `claude plugin install context-vault@context-vault`
 3. Start Claude Code, type `/mcp`, choose **plugin:context-vault:vault** and sign in. Your browser opens for this.
 
-You do this once. It then works in every folder.
+You do this once. It then works in every folder. At sign-in you choose which account Claude works in: your own, or a business you belong to. You never install it again to switch.
+
+Only if your business runs its own connection and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it as a second connector with `claude mcp add --transport http context-vault-harbor https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`, then sign in through `/mcp`. It shows only that business's work.
 
 ## What you will see
 
