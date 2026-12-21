@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.7
+
+- Claude keeps a record when a rule marked "Keep a record" shapes its work.
+- Claude can move a rule, note, decision or story to another initiative, part or Workspace, or to your own space, and tells you the new code; the old one still leads to it.
+- Claude knows when a business owns a Workspace: only the business's administrators can delete, archive or hand it on.
+
 ## 0.7.6
 
 - Nothing is left out of what Claude reads at the start any more; a long item may show as its short summary, and Claude reads it in full by its code before acting on it.
