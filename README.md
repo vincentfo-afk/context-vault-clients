@@ -25,11 +25,11 @@ claude plugin install context-vault@context-vault
 
 Start Claude Code, type `/mcp`, choose **plugin:context-vault:vault** and sign in. Your browser opens a page named **Approve an AI tool**. Check that it names Claude Code and shows your email address, then choose **Approve**.
 
-You do this once. It then works in every folder. At sign-in you choose which account Claude works in: your own, or a business you belong to. You never install it again to switch.
+Connect once. Your AI tool then sees everything shared with you, in every account you belong to. It works in every folder, and you never connect again to switch.
 
 To join your company's business, open the Context Vault website, choose **Connect to a business**, enter your work email address and choose **Next**. Your company decides how you get in: its own sign-in, or a code sent to that address, and sometimes an administrator's approval. If your company is not on Context Vault yet, the page offers to create the business. If you cannot use your company's sign-in, ask an administrator for an invitation link.
 
-Only if your business runs its own connection and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it as a second connector with `claude mcp add --transport http context-vault-harbor https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`, then sign in through `/mcp`. It shows only that business's work.
+Only if your business runs its own Context Vault and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it as a second connector with `claude mcp add --transport http context-vault-harbor https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`, then sign in through `/mcp`. It shows only that business's work.
 
 ### Use it
 
@@ -76,7 +76,7 @@ To bring stories from Jira or Azure DevOps into CV, ask your AI tool to read the
 ## If something does not work
 
 - **Claude does not mention CV:** run `claude mcp list`. The line `plugin:context-vault:vault` should say **Connected**. If it says **Needs authentication**, sign in again.
-- **Claude works in the wrong account:** type `/mcp`, choose **plugin:context-vault:vault**, sign out, then sign in again and choose the other account.
+- **Claude does not show the work of one of my businesses:** you connect once, and Claude then sees everything shared with you, in every account you belong to. To work in another Workspace, ask Claude to open it. Only a business that runs its own Context Vault is added as a second connection, with the address its administrator gave you (see **Sign in**).
 - **Anything else:** open an issue in this repository. Leave out anything private from your CV.
 
 ## What runs on your computer

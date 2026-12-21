@@ -17,9 +17,9 @@ Connects Codex (OpenAI's coding agent, in the terminal or as an extension in you
 
 You can also add the server from the terminal instead of step 1: `codex mcp add context-vault --url https://mcp.contextvault.fournieradvisors.com/mcp`.
 
-At sign-in you choose which account Codex works in: your own, or a business you belong to. You never set it up again to switch.
+Connect once. Your AI tool then sees everything shared with you, in every account you belong to. You never set it up again to switch.
 
-Only if your business runs its own connection and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it as a second server with `codex mcp add context-vault-harbor --url https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}` and sign in with `codex mcp login context-vault-harbor`. It shows only that business's work.
+Only if your business runs its own Context Vault and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it as a second server with `codex mcp add context-vault-harbor --url https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}` and sign in with `codex mcp login context-vault-harbor`. It shows only that business's work.
 
 ## Good to know
 

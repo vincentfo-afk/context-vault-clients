@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.12
+
+- Connect once. Your AI tool then sees everything shared with you, in every account you belong to. You no longer choose an account when you sign in, and you never sign in again to switch.
+- To work in another Workspace, you just open it. Only a business that runs its own Context Vault is added as a second connection, with the address its administrator gave you.
+- Claude no longer tells you to sign out and choose another account.
+
 ## 0.7.11
 
 - New command /cv-capture-session-context: Claude looks through this conversation for rules, decisions, notes and stories that Context Vault does not hold yet, shows them as a list, and lets you strike any. You then choose to create and approve them all, or create them as suggestions that wait for your approval. Anything already kept is shown as "already kept" and is not made again.

@@ -8,9 +8,9 @@ Connects Cursor to your Context Vault (CV), so its agent knows your rules, your 
 2. Copy `.cursor/rules/context-vault.mdc` into the `.cursor/rules` folder of each project where you want it.
 3. Open **Customize** in the sidebar to see the server and turn it on or off. Cursor signs you in through your browser.
 
-At sign-in you choose which account Cursor works in: your own, or a business you belong to. You never set it up again to switch.
+Connect once. Your AI tool then sees everything shared with you, in every account you belong to. You never set it up again to switch.
 
-Only if your business runs its own connection and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it to `.cursor/mcp.json` as a second server named `context-vault-harbor` with that address. It shows only that business's work.
+Only if your business runs its own Context Vault and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it to `.cursor/mcp.json` as a second server named `context-vault-harbor` with that address. It shows only that business's work.
 
 ## Good to know
 

@@ -212,11 +212,11 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.7.11", () => {
+test("the instructions explain codes, and the plugin is at 0.7.12", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as N-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.11");
+  assert.equal(manifest.version, "0.7.12");
   assert.match(INSTRUCTIONS, /pass appliesTo with those kinds/);
   assert.match(INSTRUCTIONS, /call recall with category/);
   assert.match(INSTRUCTIONS, /pass .pack rule 3. as the rule to compliance\.record/);
@@ -239,11 +239,14 @@ test("the instructions send connecting to the website and leave out the first-te
   assert.doesNotMatch(INSTRUCTIONS, /Delete \{name\}/);
 });
 
-test("the README installs once, chooses the account at sign-in and keeps a business address for a second connector", () => {
+test("the README connects once for every account and keeps a business's own address for a second connector", () => {
   const readme = readFileSync(new URL("./README.md", import.meta.url), "utf8");
   assert.doesNotMatch(readme, /--config address/);
-  assert.match(readme, /At sign-in you choose which account Claude works in: your own, or a business you belong to\./);
+  assert.match(readme, /Connect once\. Your AI tool then sees everything shared with you, in every account you belong to\./);
+  assert.doesNotMatch(readme, /you choose which account/);
   assert.match(readme, /add it as a second connector/);
+  assert.match(INSTRUCTIONS, /Everything shared with them is already there, in every account they belong to/);
+  assert.doesNotMatch(INSTRUCTIONS, /sign out there and sign in again/);
   assert.match(INSTRUCTIONS, /choose plugin:context-vault:vault and sign in/);
   assert.match(INSTRUCTIONS, /token, core, edge, MCP/);
 });
