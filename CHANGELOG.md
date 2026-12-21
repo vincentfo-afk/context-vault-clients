@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.9
+
+- New command /cv-verify-story-and-decision-status: Claude checks in your code and tests which decisions and stories are really done, and suggests their state for your approval.
+- Claude can suggest stories and decisions from the initiative's design document or a file, and import stories from Jira or Azure DevOps through your own connection, keeping each one's key.
+- A code can name its account: me:N-4 is yours, W-12:N-4 is that Workspace's; Claude says which account an item came from and when the same code is used elsewhere.
+- Claude can edit the wording or summary of something waiting for approval before you approve it, and give a reason when you reject.
+- Claude can say how an item is shown to it: in full, as its summary, or the default.
+
 ## 0.7.8
 
 - Claude can save a rule for some kinds of Workspace only (Development, Business, Personal) when you say so.

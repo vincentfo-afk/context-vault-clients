@@ -69,6 +69,10 @@ See [cursor/README.md](cursor/README.md). These files are written from Cursor's 
 
 See [codex/README.md](codex/README.md). It sets up Codex with a `config.toml` entry, a sign-in with `codex mcp login context-vault`, and an `AGENTS.md` that makes Codex open Context Vault first. These files are written from Codex's documentation and have not been tried in the app yet.
 
+## Bringing in stories
+
+To bring stories from Jira or Azure DevOps into CV, ask your AI tool to read them with its own Jira or Azure DevOps connection and save each one in CV with its key (for example PROJ-123). Saving the same key again updates that story instead of making a copy, and each new story notes where it came from. To get stories from your design document or from a file kept in CV, ask the tool to suggest stories from it; what it finds waits on the Approve page for you.
+
 ## If something does not work
 
 - **Claude does not mention CV:** run `claude mcp list`. The line `plugin:context-vault:vault` should say **Connected**. If it says **Needs authentication**, sign in again.
