@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.10
+
+- A summary Claude writes follows your Workspace's word line (50 words unless you changed it), no longer a fixed 40 words.
+- /cv-verify-story-and-decision-status says that Dreaming may mark each waiting suggestion Agrees or Doubts, with its reason.
+- Initiative and part codes can name their account too: me:I-3 is in one of your own Workspaces, W-12:I-3.2 in that Workspace; the same holds for a file code when Claude suggests stories from a file.
+
 ## 0.7.9
 
 - New command /cv-verify-story-and-decision-status: Claude checks in your code and tests which decisions and stories are really done, and suggests their state for your approval.
