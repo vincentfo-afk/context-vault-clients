@@ -212,11 +212,15 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.7.7", () => {
+test("the instructions explain codes, and the plugin is at 0.7.8", () => {
   assert.match(INSTRUCTIONS, /Each item may carry a code such as N-343 or I-14\./);
   assert.match(INSTRUCTIONS, /pass it as the id\./);
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.7");
+  assert.equal(manifest.version, "0.7.8");
+  assert.match(INSTRUCTIONS, /pass appliesTo with those kinds/);
+  assert.match(INSTRUCTIONS, /call recall with category/);
+  assert.match(INSTRUCTIONS, /pass .pack rule 3. as the rule to compliance\.record/);
+  assert.match(INSTRUCTIONS, /read the pack with packs\.get before you act/);
   assert.match(INSTRUCTIONS, /call compliance\.record with the rule's code/);
   assert.match(INSTRUCTIONS, /call move with its code and the place/);
   assert.match(INSTRUCTIONS, /only its administrators can delete, archive or hand it on/);

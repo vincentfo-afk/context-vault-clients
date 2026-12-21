@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.8
+
+- Claude can save a rule for some kinds of Workspace only (Development, Business, Personal) when you say so.
+- Claude can find the items of one category, such as Testing, and files by category.
+- Claude records a "Keep a record" pack rule by its number, and reads the whole rule when it shows as a summary.
+- Joining a business starts on the website with Connect to a business and your work email.
+
 ## 0.7.7
 
 - Claude keeps a record when a rule marked "Keep a record" shapes its work.

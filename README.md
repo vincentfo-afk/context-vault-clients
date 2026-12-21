@@ -27,6 +27,8 @@ Start Claude Code, type `/mcp`, choose **plugin:context-vault:vault** and sign i
 
 You do this once. It then works in every folder. At sign-in you choose which account Claude works in: your own, or a business you belong to. You never install it again to switch.
 
+To join your company's business, open the Context Vault website, choose **Connect to a business**, enter your work email address and choose **Next**. Your company decides how you get in: its own sign-in, or a code sent to that address, and sometimes an administrator's approval. If your company is not on Context Vault yet, the page offers to create the business. If you cannot use your company's sign-in, ask an administrator for an invitation link.
+
 Only if your business runs its own connection and gave you its address (the business administrator finds it on the **Set up AI** page, in the form `https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`): add it as a second connector with `claude mcp add --transport http context-vault-harbor https://mcp.contextvault.fournieradvisors.com/mcp/b/{business-address}`, then sign in through `/mcp`. It shows only that business's work.
 
 ### Use it
