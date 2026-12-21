@@ -20,6 +20,7 @@ Only if your business runs its own connection and gave you its address (the busi
 
 - **At the start:** before you type, it says which work it is continuing, or asks what you are working on today the first time. For a small question it just answers.
 - **`/cv-approve`:** shows everything waiting for your approval, with decisions marked. You approve all of it, or pick items one by one. If the short form is taken by another command, type `/context-vault:cv-approve`.
+- **`/cv-capture-session-context`:** Claude lists what this conversation settled that Context Vault does not hold yet. You strike what you do not want, then choose to create and approve it all, or create it as suggestions that wait for your approval.
 - **After real work:** if several files changed and nothing was recorded, Claude is reminded once to suggest where things stand. Nothing is saved as yours until you approve it.
 
 ## What it does on your computer

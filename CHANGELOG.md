@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.11
+
+- New command /cv-capture-session-context: Claude looks through this conversation for rules, decisions, notes and stories that Context Vault does not hold yet, shows them as a list, and lets you strike any. You then choose to create and approve them all, or create them as suggestions that wait for your approval. Anything already kept is shown as "already kept" and is not made again.
+- Where you may not approve, those items are kept as suggestions instead, and Claude says so.
+
 ## 0.7.10
 
 - A summary Claude writes follows your Workspace's word line (50 words unless you changed it), no longer a fixed 40 words.
