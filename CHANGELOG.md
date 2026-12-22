@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.14
+
+- Claude now takes its working instructions for Context Vault from Context Vault itself, so they stay current without a new plugin. Nothing else changes for you.
+
 ## 0.7.13
 
 - Claude now writes each rule as one complete instruction on one subject that can be acted on alone, never one line per item and never a line that only introduces what follows.

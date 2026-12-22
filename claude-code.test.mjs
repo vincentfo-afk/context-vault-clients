@@ -77,10 +77,8 @@ test("the start greets with the work last opened, or asks one plain question", (
   const told = output(undefined).hookSpecificOutput;
   assert.equal(told.hookEventName, "SessionStart");
   assert.match(told.additionalContext, /call session_start first/);
-  assert.match(told.additionalContext, /Never say role, master, worker, spec, brief, tray, scope, token, core, edge, MCP or an id/);
   assert.doesNotMatch(told.additionalContext, /leading it or working/);
-  assert.match(told.additionalContext, /Approve all N\? \(yes \/ no \/ pick\)/);
-  assert.match(told.additionalContext, /Ask Context Vault first/);
+  assert.match(told.additionalContext, /The Context Vault rules at the top of the brief say how to work with Context Vault; follow them\./);
 });
 
 test("the first reply is the start text exactly, and the instruction comes first", () => {
@@ -95,19 +93,26 @@ test("the first reply is the start text exactly, and the instruction comes first
   assert.ok(context.indexOf("Your first reply") < context.indexOf("START TEXT (show exactly):"));
 });
 
-test("saving names its place, and a code in the words names it outright", () => {
-  assert.match(INSTRUCTIONS, /always give it the place it belongs to: the narrowest thing that is open \(the part, else the initiative\)/);
-  assert.match(INSTRUCTIONS, /means them \(scope user\)/);
-  assert.match(INSTRUCTIONS, /A code in the person's words names the place outright, whatever is open/);
-  assert.match(INSTRUCTIONS, /"W-56 all services shall be async by default" saves the rule at Workspace W-56/);
-  assert.match(INSTRUCTIONS, /"N-343 is wrong, my dog is Ronald" proposes a change to item N-343/);
-  assert.match(INSTRUCTIONS, /If the person may not write to that place, say so in one plain sentence instead of proposing\./);
-});
-
-test("after a switch the model says where they are and stops", () => {
-  assert.match(INSTRUCTIONS, /After a switch \(a number, a name or a code\), say where they are now, the Workspace first/);
-  assert.match(INSTRUCTIONS, /You're now in Harbor App › Customer Success\./);
-  assert.match(INSTRUCTIONS, /then stop; never ask what they are working on after a switch/);
+test("the working instructions come from the Context Vault rules of the brief, never twice", () => {
+  assert.match(INSTRUCTIONS, /The Context Vault rules at the top of the brief say how to work with Context Vault; follow them\./);
+  for (const gone of [
+    /always give it the place it belongs to/,
+    /After a switch \(a number, a name or a code\)/,
+    /Talk to them in plain everyday words/,
+    /Each item may carry a code such as N-343/,
+    /Ask Context Vault first/,
+    /conflicts_report/,
+    /state_propose/,
+    /Approve all N\?/,
+    /Keep a record:/,
+    /call move with its code and the place/,
+    /pass summary: at most that many words/,
+    /me:N-4 is the person's own/,
+    /files_read/,
+    /deps_outline/,
+  ]) {
+    assert.doesNotMatch(INSTRUCTIONS, gone);
+  }
 });
 
 test("the stored sign-in is used only while it is good, and only for this plugin", () => {
@@ -212,22 +217,18 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions explain codes, and the plugin is at 0.7.13", () => {
-  assert.match(INSTRUCTIONS, /Each item may carry a code such as N-343 or I-14\./);
-  assert.match(INSTRUCTIONS, /pass it as the id\./);
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.14", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.13");
+  assert.equal(manifest.version, "0.7.14");
   assert.match(INSTRUCTIONS, /A rule is one complete instruction on one subject that a reader can act on alone/);
   assert.match(INSTRUCTIONS, /pass appliesTo with those kinds/);
   assert.match(INSTRUCTIONS, /call recall with category/);
   assert.match(INSTRUCTIONS, /pass .pack rule 3. as the rule to compliance\.record/);
   assert.match(INSTRUCTIONS, /read the pack with packs\.get before you act/);
-  assert.match(INSTRUCTIONS, /call compliance\.record with the rule's code/);
-  assert.match(INSTRUCTIONS, /call move with its code and the place/);
   assert.match(INSTRUCTIONS, /only its administrators can delete, archive or hand it on/);
   assert.match(INSTRUCTIONS, /read it in full with recall and its code/);
   assert.match(INSTRUCTIONS, /Nothing is ever left out of the brief\./);
-  assert.match(INSTRUCTIONS, /at most that many words, written to tell another AI what the full text is about/);
+  assert.match(INSTRUCTIONS, /Initiative and part codes can name their account too: me:I-3, W-12:I-3\.2\./);
   assert.match(INSTRUCTIONS, /follow the one that replaced it, never the deprecated one/);
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
@@ -249,5 +250,10 @@ test("the README connects once for every account and keeps a business's own addr
   assert.match(INSTRUCTIONS, /Everything shared with them is already there, in every account they belong to/);
   assert.doesNotMatch(INSTRUCTIONS, /sign out there and sign in again/);
   assert.match(INSTRUCTIONS, /choose plugin:context-vault:vault and sign in/);
-  assert.match(INSTRUCTIONS, /token, core, edge, MCP/);
+});
+
+test("the start instructions tell how a session works against an infrastructure", () => {
+  assert.match(INSTRUCTIONS, /may work against one infrastructure/);
+  assert.match(INSTRUCTIONS, /call session_start or initiatives_select again with infrastructure set to its name or code, or to none/);
+  assert.match(INSTRUCTIONS, /Say nothing about infrastructure when the start text does not/);
 });
