@@ -23,7 +23,7 @@ Only if your business runs its own Context Vault and gave you its address (the b
 
 ## Good to know
 
-- The files hold no password, key or token. Sign-in is the default for a server with an address; no `auth` line is needed.
+- The files hold no password or key. Sign-in is the default for a server with an address; no `auth` line is needed.
 - Codex reads `AGENTS.md` once when it starts. After a change, start Codex again.
 - Codex has no start hook, so the instructions in `AGENTS.md` make it open Context Vault on your first message. Without them Codex does not know about Context Vault.
 - The editor extension, the terminal and the desktop app share the same `config.toml`.

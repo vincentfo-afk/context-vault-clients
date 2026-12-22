@@ -83,7 +83,7 @@ To bring stories from Jira or Azure DevOps into CV, ask your AI tool to read the
 
 - **At the start of a session** the plugin prints a short text that tells Claude to use your CV.
 - **When Claude finishes a reply** a small script counts the files changed in this session and may remind Claude, once, to record progress. It reads the session's record on your computer and sends nothing anywhere. It needs Node.js.
-- **No password, key or token is in these files.** Claude Code keeps your sign-in.
+- **No password or key is in these files.** Claude Code keeps your sign-in.
 
 ## License
 

@@ -25,7 +25,7 @@ Only if your business runs its own Context Vault and gave you its address (the b
 
 ## What it does on your computer
 
-- The plugin holds no password, key or token. Claude Code keeps your sign-in.
+- The plugin holds no password or key. Claude Code keeps your sign-in.
 - The reminder reads this session's record on your computer to count changed files. It sends nothing anywhere.
 - The reminder needs Node.js. Without it, Claude Code may show a hook error after a reply; everything else still works.
 

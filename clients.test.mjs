@@ -29,3 +29,9 @@ test("the codex config and the cursor file name Context Vault's own address", ()
   const cursor = JSON.parse(readFileSync(new URL("./cursor/.cursor/mcp.json", import.meta.url), "utf8"));
   assert.equal(cursor.mcpServers["context-vault"].url, "https://mcp.contextvault.fournieradvisors.com/mcp");
 });
+
+test("every client text and the capture skill carry the whole-rule sentences", () => {
+  const SENTENCE = "A rule is one complete instruction on one subject that a reader can act on alone; never one sentence per item, never a line that only introduces what follows. A note is a fact or a finding, a decision is what was chosen and why, a story is what is to be built.";
+  const urls = [...Object.values(files), new URL("./claude-code/skills/cv-capture-session-context/SKILL.md", import.meta.url)];
+  for (const url of urls) assert.ok(readFileSync(url, "utf8").includes(SENTENCE), url.pathname);
+});

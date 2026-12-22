@@ -14,7 +14,7 @@ Only if your business runs its own Context Vault and gave you its address (the b
 
 ## Good to know
 
-- The files hold no password, key or token.
+- The files hold no password or key.
 - The rule works per project. For every project at once, open **Customize**, then **Rules**, and paste the text of the rule as a user rule.
 - Cursor has no reminder after real work, as Claude Code does. The rule asks the agent to record progress by itself.
 - The terminal version reads rules from `.grok/rules/` instead. Copy the rule there as `context-vault.md` if you use it.

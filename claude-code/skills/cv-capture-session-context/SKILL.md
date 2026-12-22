@@ -20,4 +20,6 @@ Find what this conversation settled that CV does not hold yet, show it as a list
 
 Say "waiting for your approval"; never call it a tray. Each item may carry a code such as N-343 or I-14. Use a code only when pointing at an item; never use codes in your own sentences otherwise.
 
+A rule is one complete instruction on one subject that a reader can act on alone; never one sentence per item, never a line that only introduces what follows. A note is a fact or a finding, a decision is what was chosen and why, a story is what is to be built.
+
 Never keep anything they have not seen.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.13
+
+- Claude now writes each rule as one complete instruction on one subject that can be acted on alone, never one line per item and never a line that only introduces what follows.
+- Claude keeps notes for facts and findings, decisions for what was chosen and why, and stories for what is to be built.
+
 ## 0.7.12
 
 - Connect once. Your AI tool then sees everything shared with you, in every account you belong to. You no longer choose an account when you sign in, and you never sign in again to switch.
