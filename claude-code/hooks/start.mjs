@@ -141,6 +141,14 @@ export function output(started) {
   };
 }
 
+export const COMPACT_INSTRUCTION =
+  "Your conversation was compressed. Call refresh-context-after-compress now and read the brief it returns before you go on.";
+
+/** After a compaction the hook only tells the model to bring the brief back: the model's own connection holds the open place. */
+export function compactOutput() {
+  return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: COMPACT_INSTRUCTION } };
+}
+
 function readInput() {
   try {
     return JSON.parse(readFileSync(0, "utf8"));
@@ -159,14 +167,18 @@ function readCredentials() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const signIn = storedSignIn(readCredentials());
   const input = readInput();
-  let master;
-  try {
-    master = localMaster(sessionsRoot(), { claudeSessionId: input?.session_id });
-  } catch {
-    master = undefined;
+  if (input?.source === "compact") {
+    process.stdout.write(JSON.stringify(compactOutput()));
+  } else {
+    const signIn = storedSignIn(readCredentials());
+    let master;
+    try {
+      master = localMaster(sessionsRoot(), { claudeSessionId: input?.session_id });
+    } catch {
+      master = undefined;
+    }
+    const started = signIn ? await askLast(signIn, fetch, TIME_LIMIT_MS, master).catch(() => undefined) : undefined;
+    process.stdout.write(JSON.stringify(output(started)));
   }
-  const started = signIn ? await askLast(signIn, fetch, TIME_LIMIT_MS, master).catch(() => undefined) : undefined;
-  process.stdout.write(JSON.stringify(output(started)));
 }

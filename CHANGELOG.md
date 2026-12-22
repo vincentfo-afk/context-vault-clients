@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.15
+
+- After Claude compresses a long conversation, it brings Context Vault's context back in by itself.
+
 ## 0.7.14
 
 - Claude now takes its working instructions for Context Vault from Context Vault itself, so they stay current without a new plugin. Nothing else changes for you.

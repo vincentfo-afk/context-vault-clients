@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { REASON, decide, shouldRemind } from "./claude-code/hooks/stop.mjs";
 import { hostname } from "node:os";
-import { INSTRUCTIONS, SERVER, askLast, deviceName, folderKey, output, storedSignIn } from "./claude-code/hooks/start.mjs";
+import { COMPACT_INSTRUCTION, INSTRUCTIONS, SERVER, compactOutput, askLast, deviceName, folderKey, output, storedSignIn } from "./claude-code/hooks/start.mjs";
 
 const VAULT = "mcp__plugin_context-vault_vault__";
 const use = (...names) =>
@@ -217,9 +217,10 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions keep what only the plugin says, and the plugin is at 0.7.14", () => {
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.15", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.14");
+  assert.equal(manifest.version, "0.7.15");
+  assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, it brings Context Vault's context back in by itself\.$/m);
   assert.match(INSTRUCTIONS, /A rule is one complete instruction on one subject that a reader can act on alone/);
   assert.match(INSTRUCTIONS, /pass appliesTo with those kinds/);
   assert.match(INSTRUCTIONS, /call recall with category/);
@@ -250,6 +251,38 @@ test("the README connects once for every account and keeps a business's own addr
   assert.match(INSTRUCTIONS, /Everything shared with them is already there, in every account they belong to/);
   assert.doesNotMatch(INSTRUCTIONS, /sign out there and sign in again/);
   assert.match(INSTRUCTIONS, /choose plugin:context-vault:vault and sign in/);
+});
+
+test("after a compaction the hook only tells the model to call refresh-context-after-compress, and does not start again", () => {
+  const told = compactOutput();
+  assert.deepEqual(told, {
+    hookSpecificOutput: {
+      hookEventName: "SessionStart",
+      additionalContext: "Your conversation was compressed. Call refresh-context-after-compress now and read the brief it returns before you go on.",
+    },
+  });
+  assert.equal(told.systemMessage, undefined);
+  assert.equal(told.hookSpecificOutput.additionalContext, COMPACT_INSTRUCTION);
+  const program = fileURLToPath(new URL("./claude-code/hooks/start.mjs", import.meta.url));
+  const folder = mkdtempSync(join(tmpdir(), "cv-"));
+  const run = (input) => spawnSync(process.execPath, [program], { input, env: { ...process.env, CLAUDE_CONFIG_DIR: folder }, encoding: "utf8" });
+  const compact = run(JSON.stringify({ source: "compact", session_id: "c-1" }));
+  assert.equal(compact.status, 0);
+  assert.deepEqual(JSON.parse(compact.stdout), told);
+  assert.ok(!compact.stdout.includes("START TEXT"));
+  const startup = run(JSON.stringify({ source: "startup" }));
+  assert.equal(startup.status, 0);
+  assert.equal(JSON.parse(startup.stdout).systemMessage, "Context Vault: what are you working on today?");
+  assert.ok(JSON.parse(startup.stdout).hookSpecificOutput.additionalContext.startsWith(INSTRUCTIONS));
+});
+
+test("the hooks file starts the hook on startup, clear and compact", () => {
+  const hooks = JSON.parse(readFileSync(new URL("./claude-code/hooks/hooks.json", import.meta.url), "utf8"));
+  const matchers = hooks.hooks.SessionStart.map((entry) => entry.matcher).sort();
+  assert.deepEqual(matchers, ["clear", "compact", "startup"]);
+  for (const entry of hooks.hooks.SessionStart) {
+    assert.deepEqual(entry.hooks[0].args, ["${CLAUDE_PLUGIN_ROOT}/hooks/start.mjs"]);
+  }
 });
 
 test("the start instructions tell how a session works against an infrastructure", () => {

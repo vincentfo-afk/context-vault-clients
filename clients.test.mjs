@@ -17,6 +17,15 @@ for (const [name, url] of Object.entries(files)) {
   });
 }
 
+for (const [name, url] of Object.entries(files)) {
+  test(`the ${name} instructions tell to call refresh-context-after-compress after a compression`, () => {
+    const text = readFileSync(url, "utf8");
+    assert.ok(
+      text.includes("After your conversation is compressed or summarized, call refresh-context-after-compress and read the brief it returns before you go on."),
+    );
+  });
+}
+
 test("the cursor rule keeps valid frontmatter", () => {
   const text = readFileSync(files.cursor, "utf8");
   assert.match(text, /^---\r?\n[\s\S]*alwaysApply: true\r?\n---\r?\n/);
