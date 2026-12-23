@@ -28,6 +28,7 @@ Only if your business runs its own Context Vault and gave you its address (the b
 
 - The plugin holds no password or key. Claude Code keeps your sign-in.
 - When a session starts in a git folder, it sends Context Vault the addresses of that folder's git remotes, with any sign-in part removed, and the name of the current branch, so Context Vault can tell you when a repository has no API graph yet. It sends no file, no file name and no folder path.
+- At every session start it also sends a folder key: 16 characters made from a hash of the folder's location, never the location itself, so the folder remembers the work last opened there.
 - The reminder reads this session's record on your computer to count changed files. It sends nothing anywhere.
 - The reminder needs Node.js. Without it, Claude Code may show a hook error after a reply; everything else still works.
 

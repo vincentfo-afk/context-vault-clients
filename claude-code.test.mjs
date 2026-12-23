@@ -236,9 +236,9 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions keep what only the plugin says, and the plugin is at 0.7.17", () => {
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.18", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.17");
+  assert.equal(manifest.version, "0.7.18");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, the plugin tells it to refresh Context Vault's context\.$/m);
   const generic = readFileSync(new URL("./claude-code/skills/cv-skill/SKILL.md", import.meta.url), "utf8");
   assert.match(generic, /^name: cv-skill$/m);
@@ -324,4 +324,19 @@ test("the post-merge hook passes the merged branch name to the command, from the
     const skill = readFileSync(new URL(`./claude-code/skills/${name}/SKILL.md`, import.meta.url), "utf8");
     assert.match(skill, /`mergedBranch`/);
   }
+});
+
+test("the readme names everything the start hook sends off the computer", () => {
+  const here = fileURLToPath(new URL(".", import.meta.url));
+  const hook = readFileSync(join(here, "claude-code", "hooks", "start.mjs"), "utf8");
+  const readme = readFileSync(join(here, "claude-code", "README.md"), "utf8");
+  // Each field the hook puts in session.start's arguments, and the words the readme must use for it.
+  const said = { folder: /folder key/i, repositories: /git remotes/i, branch: /current branch/i };
+  const sent = new Set([...hook.matchAll(/\b(folder|repositories|branch)\b(?=\s*[:,}])/g)].map((m) => m[1]));
+  assert.ok(sent.size > 0, "the hook sends something");
+  for (const field of sent) {
+    assert.ok(field in said, `the hook sends ${field}, which this check does not know: name it in the readme and here`);
+    assert.match(readme, said[field], `the readme must say the hook sends ${field}`);
+  }
+  assert.match(readme, /no file, no file name and no folder path/i);
 });

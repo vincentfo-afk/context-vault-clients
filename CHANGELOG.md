@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.18
+
+- The readme says what else the start hook sends: a folder key, 16 characters made from a hash of the folder's location (never the location itself), so the folder remembers the work last opened there. Nothing else changes.
+
 ## 0.7.17
 
 - When a session starts, the addresses of the repositories in your open folders and the current branch are sent to Context Vault, so it can tell you when a repository has no API graph yet.
