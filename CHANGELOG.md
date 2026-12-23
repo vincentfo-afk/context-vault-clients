@@ -1,12 +1,18 @@
 # Changelog
 
+## 0.7.17
+
+- When a session starts, the addresses of the repositories in your open folders and the current branch are sent to Context Vault, so it can tell you when a repository has no API graph yet.
+- After a merge, the post-merge hook names the merged branch, so Context Vault removes that branch's graph.
+- A new generic command, `/cv-skill`, runs any skill published in Context Vault by name (or lists them when you give no name). The plugin holds no skill content; the skills stay in Context Vault.
+
 ## 0.7.16
 
 - Two new commands, `/cv-update-api-graph` and `/cv-update-data-graph`, update the API graph and the data graph.
 
 ## 0.7.15
 
-- After Claude compresses a long conversation, it brings Context Vault's context back in by itself.
+- After Claude compresses a long conversation, the plugin tells it to refresh Context Vault's context.
 
 ## 0.7.14
 

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
@@ -17,6 +18,7 @@ export const INSTRUCTIONS =
   "This person uses Context Vault (CV), which keeps their rules, decisions and progress between sessions. Its tools come from the server named vault. The Context Vault rules at the top of the brief say how to work with Context Vault; follow them. " +
   "Whenever you offer choices, number them, and take a bare number as a full answer. " +
   "On their first message: if it is a small question that needs no history, just answer it. Otherwise call session_start first: it opens the work they had open last, in one call, and returns the same start text with choices that say what each number stands for. " +
+  "When you call session_start, also pass repositories (the git remote URLs of the open folders, from git remote get-url origin or every remote) and branch (from git rev-parse --abbrev-ref HEAD), so Context Vault can say when a repository has no API graph yet. " +
   "If their message is a bare number from the start text, do what that number stands for: an initiative, call initiatives_select with its id; a part, call specs_open for it; Something new, ask what it is called and call initiatives_create. " +
   "In a Development Workspace a session may work against one infrastructure, such as Azure QA or Azure Prod: the setup it runs on, with its own rules, notes and files. The start text says which one this session works against, or asks which; show it as written. To work against another, or to answer the question, call session_start or initiatives_select again with infrastructure set to its name or code, or to none. Say nothing about infrastructure when the start text does not. " +
   "If their message names another of their initiatives, open that one with initiatives_select. Otherwise carry on in the one session_start opened, reading its brief before anything else. If nothing was ever opened, the start text asked what they are working on: open what they name. " +
@@ -56,6 +58,31 @@ export function deviceName() {
   }
 }
 
+function git(args) {
+  try {
+    return execFileSync("git", args, { encoding: "utf8", timeout: 1_500, stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "";
+  }
+}
+
+/** A git remote address without any sign-in part (user, password or token). */
+export function plainAddress(address) {
+  return address.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@]*@/i, "$1");
+}
+
+/** The git remote addresses and the current branch of the working folder; empty when it is not a git folder. */
+export function openFolders() {
+  const names = git(["remote"]).split(/\s+/).filter((name) => name !== "");
+  const repositories = [];
+  for (const name of names.slice(0, 10)) {
+    const address = plainAddress(git(["remote", "get-url", name]));
+    if (address !== "" && !repositories.includes(address)) repositories.push(address);
+  }
+  const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  return { ...(repositories.length > 0 ? { repositories } : {}), ...(branch !== "" && branch !== "HEAD" ? { branch } : {}) };
+}
+
 function messageOf(text) {
   for (const line of text.split("\n")) {
     if (line.startsWith("data:")) return JSON.parse(line.slice(5));
@@ -75,7 +102,7 @@ async function call(fetchImpl, url, headers, body, signal) {
 }
 
 /** Starts the session at the vault and returns the start message and the brief; any failure means "not known". */
-export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMIT_MS, master = undefined) {
+export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMIT_MS, master = undefined, open = openFolders()) {
   const signal = AbortSignal.timeout(timeLimitMs);
   let session;
   const device = deviceName();
@@ -94,7 +121,7 @@ export async function askLast(signIn, fetchImpl = fetch, timeLimitMs = TIME_LIMI
       jsonrpc: "2.0",
       id: 2,
       method: "tools/call",
-      params: { name: "session.start", arguments: { folder: folderKey(process.cwd()) } },
+      params: { name: "session.start", arguments: { folder: folderKey(process.cwd()), ...open } },
     }, signal);
     const result = messageOf(answer.text)?.result;
     if (!result || result.isError) return undefined;

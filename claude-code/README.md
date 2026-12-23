@@ -20,12 +20,14 @@ Only if your business runs its own Context Vault and gave you its address (the b
 
 - **At the start:** before you type, it says which work it is continuing, or asks what you are working on today the first time. For a small question it just answers.
 - **`/cv-approve`:** shows everything waiting for your approval, with decisions marked. You approve all of it, or pick items one by one. If the short form is taken by another command, type `/context-vault:cv-approve`.
+- **`/cv-skill`:** runs a skill published in Context Vault. Type the skill's name first, then any inputs as `name: value`; with no name, it lists the skills.
 - **`/cv-capture-session-context`:** Claude lists what this conversation settled that Context Vault does not hold yet. You strike what you do not want, then choose to create and approve it all, or create it as suggestions that wait for your approval.
 - **After real work:** if several files changed and nothing was recorded, Claude is reminded once to suggest where things stand. Nothing is saved as yours until you approve it.
 
 ## What it does on your computer
 
 - The plugin holds no password or key. Claude Code keeps your sign-in.
+- When a session starts in a git folder, it sends Context Vault the addresses of that folder's git remotes, with any sign-in part removed, and the name of the current branch, so Context Vault can tell you when a repository has no API graph yet. It sends no file, no file name and no folder path.
 - The reminder reads this session's record on your computer to count changed files. It sends nothing anywhere.
 - The reminder needs Node.js. Without it, Claude Code may show a hook error after a reply; everything else still works.
 

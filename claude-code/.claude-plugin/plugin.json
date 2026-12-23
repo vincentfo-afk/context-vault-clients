@@ -1,7 +1,7 @@
 {
   "name": "context-vault",
   "displayName": "Context Vault",
-  "version": "0.7.16",
+  "version": "0.7.17",
   "description": "Your rules, decisions and progress, in every Claude Code session",
   "author": {
     "name": "Fournier Advisors, LLC"

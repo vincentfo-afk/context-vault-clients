@@ -16,18 +16,39 @@ current=$(git symbolic-ref --short HEAD 2>/dev/null)
 gitdir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
 log="$gitdir/cv-graph-update.log"
 
+# The branch that was just merged, when git can tell: the merge commit's subject
+# ("Merge branch 'x'"), else the name of the second parent. Empty for a fast-forward.
+merged=$(git log -1 --format=%s HEAD 2>/dev/null | sed -n "s/^Merge branch '\([^']*\)'.*/\1/p")
+if [ -z "$merged" ]; then
+  merged=$(git name-rev --name-only --no-undefined HEAD^2 2>/dev/null)
+  merged=${merged#remotes/}
+  merged=${merged#origin/}
+  merged=${merged#heads/}
+  merged=${merged%%[~^]*}
+fi
+# Only a plain branch name is forwarded, and never the default branch itself.
+case "$merged" in
+  *[!A-Za-z0-9._/-]*) merged="" ;;
+esac
+[ "$merged" != "$default" ] || merged=""
+if [ -n "$merged" ]; then
+  ask="/cv-update-api-graph merged branch: $merged"
+else
+  ask="/cv-update-api-graph"
+fi
+
 if command -v claude >/dev/null 2>&1; then
   # Background, non-interactive, this repository only; output goes to the log.
   (
     {
-      printf '%s merge on %s: asking claude to run /cv-update-api-graph\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$default"
-      claude -p "/cv-update-api-graph"
+      printf '%s merge on %s: asking claude to run %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$default" "$ask"
+      claude -p "$ask"
       rc=$?
       printf '%s done (exit %s)\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rc"
     } >>"$log" 2>&1 </dev/null &
   ) >/dev/null 2>&1
 else
-  echo "Context Vault: this merge changed $default. Run /cv-update-api-graph in your AI tool to refresh the API graph."
+  echo "Context Vault: this merge changed $default. Run $ask in your AI tool to refresh the API graph."
 fi
 
 exit 0

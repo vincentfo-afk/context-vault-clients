@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { REASON, decide, shouldRemind } from "./claude-code/hooks/stop.mjs";
 import { hostname } from "node:os";
-import { COMPACT_INSTRUCTION, INSTRUCTIONS, SERVER, compactOutput, askLast, deviceName, folderKey, output, storedSignIn } from "./claude-code/hooks/start.mjs";
+import { COMPACT_INSTRUCTION, INSTRUCTIONS, SERVER, compactOutput, askLast, deviceName, folderKey, output, plainAddress, storedSignIn } from "./claude-code/hooks/start.mjs";
 
 const VAULT = "mcp__plugin_context-vault_vault__";
 const use = (...names) =>
@@ -148,7 +148,7 @@ test("starting at the vault returns the start message and the brief, closes its 
     }
     return new Response("", { status: 202 });
   };
-  const asked = await askLast({ token: "t", url: "https://x/mcp" }, fake);
+  const asked = await askLast({ token: "t", url: "https://x/mcp" }, fake, 6000, undefined, {});
   assert.deepEqual(asked, { text: "Hi Vince. You're in Garden (Home).", brief: "THE BRIEF", folder: asked.folder });
   assert.match(asked.folder, /^[0-9a-f]{16}$/);
   assert.match(output(asked).hookSpecificOutput.additionalContext, new RegExp(`pass \\{ "folder": "${asked.folder}" \\}`));
@@ -169,6 +169,25 @@ test("starting at the vault returns the start message and the brief, closes its 
   assert.deepEqual(await askLast({ token: "t", url: "https://x/mcp" }, textForm), { text: "What are you working on today?", folder: asked.folder });
   assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, async () => new Response("", { status: 401 })), undefined);
   assert.equal(await askLast({ token: "t", url: "https://x/mcp" }, async () => { throw new Error("offline"); }), undefined);
+});
+
+test("the start sends the open folders' repository addresses (without sign-in parts) and branch to session.start", async () => {
+  let called;
+  const fake = async (url, init) => {
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    if (body?.method === "tools/call") {
+      called = body.params;
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: 2, result: { structuredContent: { text: "Hi." } } }), { status: 200 });
+    }
+    if (body?.method === "initialize") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), { status: 200 });
+    return new Response("", { status: 202 });
+  };
+  await askLast({ token: "t", url: "https://x/mcp" }, fake, 6000, undefined, { repositories: ["https://example.com/a/b.git"], branch: "feature/x" });
+  assert.deepEqual(called.arguments.repositories, ["https://example.com/a/b.git"]);
+  assert.equal(called.arguments.branch, "feature/x");
+  assert.equal(plainAddress("https://user:secret@example.com/a/b.git"), "https://example.com/a/b.git");
+  assert.equal(plainAddress("git@example.com:a/b.git"), "git@example.com:a/b.git");
+  assert.match(INSTRUCTIONS, /pass repositories \(the git remote URLs of the open folders.*and branch/);
 });
 
 test("every request to the vault names this computer, one line of at most 64 characters", async () => {
@@ -217,10 +236,14 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions keep what only the plugin says, and the plugin is at 0.7.16", () => {
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.17", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.16");
-  assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, it brings Context Vault's context back in by itself\.$/m);
+  assert.equal(manifest.version, "0.7.17");
+  assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, the plugin tells it to refresh Context Vault's context\.$/m);
+  const generic = readFileSync(new URL("./claude-code/skills/cv-skill/SKILL.md", import.meta.url), "utf8");
+  assert.match(generic, /^name: cv-skill$/m);
+  assert.match(generic, /`skill\.run`/);
+  assert.match(generic, /`skill\.list`/);
   assert.match(INSTRUCTIONS, /A rule is one complete instruction on one subject that a reader can act on alone/);
   assert.match(INSTRUCTIONS, /pass appliesTo with those kinds/);
   assert.match(INSTRUCTIONS, /call recall with category/);
@@ -289,4 +312,16 @@ test("the start instructions tell how a session works against an infrastructure"
   assert.match(INSTRUCTIONS, /may work against one infrastructure/);
   assert.match(INSTRUCTIONS, /call session_start or initiatives_select again with infrastructure set to its name or code, or to none/);
   assert.match(INSTRUCTIONS, /Say nothing about infrastructure when the start text does not/);
+});
+
+test("the post-merge hook passes the merged branch name to the command, from the merge subject or the second parent", () => {
+  const hook = readFileSync(new URL("./claude-code/hooks/post-merge", import.meta.url), "utf8");
+  assert.match(hook, /Merge branch '\\\(\[\^'\]\*\\\)'/);
+  assert.match(hook, /git name-rev --name-only --no-undefined HEAD\^2/);
+  assert.match(hook, /ask="\/cv-update-api-graph merged branch: \$merged"/);
+  assert.match(hook, /claude -p "\$ask"/);
+  for (const name of ["cv-update-api-graph", "cv-update-data-graph"]) {
+    const skill = readFileSync(new URL(`./claude-code/skills/${name}/SKILL.md`, import.meta.url), "utf8");
+    assert.match(skill, /`mergedBranch`/);
+  }
 });
