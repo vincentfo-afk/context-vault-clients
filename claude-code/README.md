@@ -29,6 +29,10 @@ Only if your business runs its own Context Vault and gave you its address (the b
 - The reminder reads this session's record on your computer to count changed files. It sends nothing anywhere.
 - The reminder needs Node.js. Without it, Claude Code may show a hook error after a reply; everything else still works.
 
+## Keep the API graph current on a merge (optional)
+
+To refresh a repository's API graph whenever a merge lands on its default branch, copy the plugin's `hooks/post-merge` into that repository as `.git/hooks/post-merge` and make it executable (`chmod +x .git/hooks/post-merge`). After a merge on the default branch (what `origin/HEAD` names, else `main`), the hook runs `claude -p "/cv-update-api-graph"` in the background and writes its output to `.git/cv-graph-update.log`; if the `claude` command is not installed it prints one line telling you to run `/cv-update-api-graph` yourself. On any other branch it does nothing, it never blocks the merge, and it prints no secrets.
+
 ## Check, change or remove
 
 - `claude mcp list` shows whether the vault is connected.

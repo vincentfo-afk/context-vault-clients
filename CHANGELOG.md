@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.16
+
+- Two new commands, `/cv-update-api-graph` and `/cv-update-data-graph`, update the API graph and the data graph.
+
 ## 0.7.15
 
 - After Claude compresses a long conversation, it brings Context Vault's context back in by itself.

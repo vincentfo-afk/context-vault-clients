@@ -1,0 +1,33 @@
+#!/bin/sh
+# Context Vault: after a merge onto the default branch, ask the person's AI tool
+# to refresh this repository's API graph (/cv-update-api-graph).
+# Install: copy to .git/hooks/post-merge and run chmod +x on it.
+# It never blocks the merge (always exits 0) and prints no secrets.
+
+# The default branch: what origin says, else main.
+default=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)
+default=${default#origin/}
+[ -n "$default" ] || default=main
+
+# Do nothing on any other branch (or a detached HEAD).
+current=$(git symbolic-ref --short HEAD 2>/dev/null)
+[ "$current" = "$default" ] || exit 0
+
+gitdir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
+log="$gitdir/cv-graph-update.log"
+
+if command -v claude >/dev/null 2>&1; then
+  # Background, non-interactive, this repository only; output goes to the log.
+  (
+    {
+      printf '%s merge on %s: asking claude to run /cv-update-api-graph\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$default"
+      claude -p "/cv-update-api-graph"
+      rc=$?
+      printf '%s done (exit %s)\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$rc"
+    } >>"$log" 2>&1 </dev/null &
+  ) >/dev/null 2>&1
+else
+  echo "Context Vault: this merge changed $default. Run /cv-update-api-graph in your AI tool to refresh the API graph."
+fi
+
+exit 0

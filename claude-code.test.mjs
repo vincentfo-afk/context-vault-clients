@@ -217,9 +217,9 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions keep what only the plugin says, and the plugin is at 0.7.15", () => {
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.16", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.15");
+  assert.equal(manifest.version, "0.7.16");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, it brings Context Vault's context back in by itself\.$/m);
   assert.match(INSTRUCTIONS, /A rule is one complete instruction on one subject that a reader can act on alone/);
   assert.match(INSTRUCTIONS, /pass appliesTo with those kinds/);
