@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.20
+
+- Commands show the options they take as you type.
+
 ## 0.7.19
 
 - The plugin has six commands, each named by what it does, with no `cv-` in front:
