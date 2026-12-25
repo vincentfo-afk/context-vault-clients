@@ -30,6 +30,8 @@ Only if your business runs its own Context Vault and gave you its address (the b
 - **`/save-session-context`:** Save what this session learned, for your approval.
 - **`/run-skill`:** Run any other skill published in Context Vault, by name, or list them.
 
+As you type a command, Claude Code shows the options it takes. If you leave out one the skill needs, the skill asks you for it.
+
 If another command already uses a short name, type it with the plugin's name, for example `/context-vault:approve-suggestions`. The old `cv-` names work until 2027-03-25.
 
 ## What it does on your computer

@@ -1,6 +1,7 @@
 ---
 name: run-skill
 description: Run any other skill published in Context Vault, by name, or list them.
+argument-hint: "[skill name] [inputs as name: value]"
 ---
 
 Use the tools of the Context Vault MCP server (`vault`).

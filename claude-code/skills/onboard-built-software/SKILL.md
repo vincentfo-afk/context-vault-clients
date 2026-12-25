@@ -1,6 +1,7 @@
 ---
 name: onboard-built-software
 description: Bring a product that is already built into Context Vault. Run once per platform.
+argument-hint: "[Workspace] [structure: discuss] [approval: approved]"
 ---
 
 Use the tools of the Context Vault MCP server (`vault`).

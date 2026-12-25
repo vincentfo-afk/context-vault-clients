@@ -1,6 +1,7 @@
 ---
 name: update-detailed-design
 description: Refresh the API and data graphs, then write or refresh each part's Detailed design from the code.
+argument-hint: "[Workspace or parts] [mode: graphs only]"
 ---
 
 Use the tools of the Context Vault MCP server (`vault`).

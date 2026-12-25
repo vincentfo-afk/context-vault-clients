@@ -1,6 +1,7 @@
 ---
 name: sign-off-built-work
 description: Check stories and decisions against the code and mark what is really built as Implemented.
+argument-hint: "[place code, or item codes]"
 ---
 
 Use the tools of the Context Vault MCP server (`vault`).
