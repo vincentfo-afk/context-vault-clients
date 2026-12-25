@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.19
+
+- The plugin has six commands, each named by what it does, with no `cv-` in front:
+  - `/onboard-built-software`: Bring a product that is already built into Context Vault. Run once per platform.
+  - `/sign-off-built-work`: Check stories and decisions against the code and mark what is really built as Implemented.
+  - `/update-detailed-design`: Refresh the API and data graphs, then write or refresh each part's Detailed design from the code.
+  - `/approve-suggestions`: Go through what is waiting for your approval.
+  - `/save-session-context`: Save what this session learned, for your approval.
+  - `/run-skill`: Run any other skill published in Context Vault, by name, or list them.
+- The old `cv-` names work until 2027-03-25; each says the new name and runs it.
+- The post-merge hook now runs `/update-detailed-design graphs only`. If you copied the hook into a repository, copy it again before 2027-03-25.
+
 ## 0.7.18
 
 - The readme says what else the start hook sends: a folder key, 16 characters made from a hash of the folder's location (never the location itself), so the folder remembers the work last opened there. Nothing else changes.

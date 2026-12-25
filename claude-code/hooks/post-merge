@@ -1,6 +1,6 @@
 #!/bin/sh
 # Context Vault: after a merge onto the default branch, ask the person's AI tool
-# to refresh this repository's API graph (/cv-update-api-graph).
+# to refresh the API and data graphs (/update-detailed-design graphs only).
 # Install: copy to .git/hooks/post-merge and run chmod +x on it.
 # It never blocks the merge (always exits 0) and prints no secrets.
 
@@ -32,9 +32,9 @@ case "$merged" in
 esac
 [ "$merged" != "$default" ] || merged=""
 if [ -n "$merged" ]; then
-  ask="/cv-update-api-graph merged branch: $merged"
+  ask="/update-detailed-design graphs only merged branch: $merged"
 else
-  ask="/cv-update-api-graph"
+  ask="/update-detailed-design graphs only"
 fi
 
 if command -v claude >/dev/null 2>&1; then
@@ -48,7 +48,7 @@ if command -v claude >/dev/null 2>&1; then
     } >>"$log" 2>&1 </dev/null &
   ) >/dev/null 2>&1
 else
-  echo "Context Vault: this merge changed $default. Run $ask in your AI tool to refresh the API graph."
+  echo "Context Vault: this merge changed $default. Run $ask in your AI tool to refresh the API and data graphs."
 fi
 
 exit 0

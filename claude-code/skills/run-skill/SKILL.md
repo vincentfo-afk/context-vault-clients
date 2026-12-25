@@ -1,0 +1,12 @@
+---
+name: run-skill
+description: Run any other skill published in Context Vault, by name, or list them.
+---
+
+Use the tools of the Context Vault MCP server (`vault`).
+
+1. The person's first word is the skill's name. Any inputs they gave after it are `name: value` pairs.
+2. If they gave a name, call `skill.run` with that name and the inputs as `name: value` pairs. Follow what it returns.
+3. If they gave no name, call `skill.list` and show the skills as a numbered list. A bare number picks that skill; then call `skill.run` with its name.
+
+If the server is not connected, say Context Vault is not connected and stop.

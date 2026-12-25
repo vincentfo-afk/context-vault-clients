@@ -19,10 +19,18 @@ Only if your business runs its own Context Vault and gave you its address (the b
 ## What you will see
 
 - **At the start:** before you type, it says which work it is continuing, or asks what you are working on today the first time. For a small question it just answers.
-- **`/cv-approve`:** shows everything waiting for your approval, with decisions marked. You approve all of it, or pick items one by one. If the short form is taken by another command, type `/context-vault:cv-approve`.
-- **`/cv-skill`:** runs a skill published in Context Vault. Type the skill's name first, then any inputs as `name: value`; with no name, it lists the skills.
-- **`/cv-capture-session-context`:** Claude lists what this conversation settled that Context Vault does not hold yet. You strike what you do not want, then choose to create and approve it all, or create it as suggestions that wait for your approval.
 - **After real work:** if several files changed and nothing was recorded, Claude is reminded once to suggest where things stand. Nothing is saved as yours until you approve it.
+
+## Commands
+
+- **`/onboard-built-software`:** Bring a product that is already built into Context Vault. Run once per platform.
+- **`/sign-off-built-work`:** Check stories and decisions against the code and mark what is really built as Implemented.
+- **`/update-detailed-design`:** Refresh the API and data graphs, then write or refresh each part's Detailed design from the code.
+- **`/approve-suggestions`:** Go through what is waiting for your approval.
+- **`/save-session-context`:** Save what this session learned, for your approval.
+- **`/run-skill`:** Run any other skill published in Context Vault, by name, or list them.
+
+If another command already uses a short name, type it with the plugin's name, for example `/context-vault:approve-suggestions`. The old `cv-` names work until 2027-03-25.
 
 ## What it does on your computer
 
@@ -32,9 +40,9 @@ Only if your business runs its own Context Vault and gave you its address (the b
 - The reminder reads this session's record on your computer to count changed files. It sends nothing anywhere.
 - The reminder needs Node.js. Without it, Claude Code may show a hook error after a reply; everything else still works.
 
-## Keep the API graph current on a merge (optional)
+## Keep the graphs current on a merge (optional)
 
-To refresh a repository's API graph whenever a merge lands on its default branch, copy the plugin's `hooks/post-merge` into that repository as `.git/hooks/post-merge` and make it executable (`chmod +x .git/hooks/post-merge`). After a merge on the default branch (what `origin/HEAD` names, else `main`), the hook runs `claude -p "/cv-update-api-graph"` in the background and writes its output to `.git/cv-graph-update.log`; if the `claude` command is not installed it prints one line telling you to run `/cv-update-api-graph` yourself. On any other branch it does nothing, it never blocks the merge, and it prints no secrets.
+To refresh the API and data graphs whenever a merge lands on its default branch, copy the plugin's `hooks/post-merge` into that repository as `.git/hooks/post-merge` and make it executable (`chmod +x .git/hooks/post-merge`). After a merge on the default branch (what `origin/HEAD` names, else `main`), the hook runs `claude -p "/update-detailed-design graphs only"` in the background and writes its output to `.git/cv-graph-update.log`; if the `claude` command is not installed it prints one line telling you to run `/update-detailed-design graphs only` yourself. On any other branch it does nothing, it never blocks the merge, and it prints no secrets.
 
 ## Check, change or remove
 
