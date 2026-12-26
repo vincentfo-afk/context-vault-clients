@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.21
+
+- `/approve-suggestions` can settle what is waiting for you: add `mode: settle`. It reads each suggestion with its reason, checks the code, decides what it can, and lists what it left for you.
+
 ## 0.7.20
 
 - Commands show the options they take as you type.

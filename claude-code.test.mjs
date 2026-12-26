@@ -236,9 +236,9 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions keep what only the plugin says, and the plugin is at 0.7.20", () => {
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.21", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.20");
+  assert.equal(manifest.version, "0.7.21");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, the plugin tells it to refresh Context Vault's context\.$/m);
   const generic = readFileSync(new URL("./claude-code/skills/cv-skill/SKILL.md", import.meta.url), "utf8");
   assert.match(generic, /^name: cv-skill$/m);
