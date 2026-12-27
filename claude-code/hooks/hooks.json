@@ -1,5 +1,5 @@
 {
-  "description": "Greets each session with the work last opened, or one question, and reminds the model to record progress.",
+  "description": "Asks each session whose work to open, or lists the initiatives of the business set for it, and reminds the model to record progress.",
   "hooks": {
     "SessionStart": [
       {

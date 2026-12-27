@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.22
+
+- A session no longer opens the last initiative before you choose. It asks "Personal or Business" first, then lists that business's initiatives by Workspace. Nothing is loaded until something is opened.
+- Set `cvStartupFilter` for a solution, to a business's name or `personal`, and its sessions list only that business. In Claude Code it goes in the solution's settings: `"env": { "cvStartupFilter": "Acme" }`. A line `cvStartupFilter = Acme` in CLAUDE.md or a project's instructions does the same.
+- Name a place in your first message to skip the menu. `W-1042:I-3.2` opens that component, `W-1042:I-3` that initiative; `W-1042` or a business's name lists its initiatives. A task with no place opens the initiative you used last, and says which.
+
 ## 0.7.21
 
 - `/approve-suggestions` can settle what is waiting for you: add `mode: settle`. It reads each suggestion with its reason, checks the code, decides what it can, and lists what it left for you.

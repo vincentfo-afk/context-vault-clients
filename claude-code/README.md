@@ -18,8 +18,19 @@ Only if your business runs its own Context Vault and gave you its address (the b
 
 ## What you will see
 
-- **At the start:** before you type, it says which work it is continuing, or asks what you are working on today the first time. For a small question it just answers.
+- **At the start:** it asks whose work this is, Personal or one of your businesses, then lists that business's initiatives by Workspace. Nothing is loaded until something is opened. For a small question it just answers.
+- **To skip the menu:** name the place in your first message, for example `W-1042:I-3.2 fix the login page`. Copy the address from the page in Context Vault. A Workspace (`W-1042`) or a business's name lists its initiatives. A task with no place opens the initiative you used last, and says which.
 - **After real work:** if several files changed and nothing was recorded, Claude is reminded once to suggest where things stand. Nothing is saved as yours until you approve it.
+
+## Keep a folder to one business
+
+If a folder is always for one business, set `cvStartupFilter` in its `.claude/settings.json`:
+
+```json
+{ "env": { "cvStartupFilter": "Acme" } }
+```
+
+Use the business's name as Context Vault shows it, or `personal`. Sessions there skip the first question and list only that business. You can still name another place yourself. A line `cvStartupFilter = Acme` in the folder's CLAUDE.md does the same.
 
 ## Commands
 
@@ -38,6 +49,7 @@ If another command already uses a short name, type it with the plugin's name, fo
 
 - The plugin holds no password or key. Claude Code keeps your sign-in.
 - When a session starts in a git folder, it sends Context Vault the addresses of that folder's git remotes, with any sign-in part removed, and the name of the current branch, so Context Vault can tell you when a repository has no API graph yet. It sends no file, no file name and no folder path.
+- When `cvStartupFilter` is set, that name is sent with the start.
 - At every session start it also sends a folder key: 16 characters made from a hash of the folder's location, never the location itself, so the folder remembers the work last opened there.
 - The reminder reads this session's record on your computer to count changed files. It sends nothing anywhere.
 - The reminder needs Node.js. Without it, Claude Code may show a hook error after a reply; everything else still works.

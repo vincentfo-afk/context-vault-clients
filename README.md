@@ -38,10 +38,21 @@ Start Claude Code in any folder. Before you type, it says which work it is conti
 Claude suggests rules, notes, decisions and where your work stands as you go. Nothing is kept until you approve it. To see what is waiting, type:
 
 ```
-/cv-approve
+/approve-suggestions
 ```
 
-You see every suggestion and where it would go, with decisions marked. Approve all of it, one place, or single items. If another command already uses that name, type `/context-vault:cv-approve`.
+You see every suggestion and where it would go, with decisions marked. Approve all of it, one place, or single items. If another command already uses that name, type `/context-vault:approve-suggestions`.
+
+### Commands
+
+- **`/onboard-built-software`:** Bring a product that is already built into Context Vault. Run once per platform.
+- **`/sign-off-built-work`:** Check stories and decisions against the code and mark what is really built as Implemented.
+- **`/update-detailed-design`:** Refresh the API and data graphs, then write or refresh each part's Detailed design from the code.
+- **`/approve-suggestions`:** Go through what is waiting for your approval.
+- **`/save-session-context`:** Save what this session learned, for your approval.
+- **`/run-skill`:** Run any other skill published in Context Vault, by name, or list them.
+
+The old `cv-` names work until 2027-03-25.
 
 ### Update
 

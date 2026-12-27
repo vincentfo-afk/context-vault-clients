@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { REASON, decide, shouldRemind } from "./claude-code/hooks/stop.mjs";
 import { hostname } from "node:os";
-import { COMPACT_INSTRUCTION, INSTRUCTIONS, SERVER, compactOutput, askLast, deviceName, folderKey, output, plainAddress, storedSignIn } from "./claude-code/hooks/start.mjs";
+import { COMPACT_INSTRUCTION, INSTRUCTIONS, SERVER, compactOutput, askLast, deviceName, folderKey, output, plainAddress, startupFilter, storedSignIn } from "./claude-code/hooks/start.mjs";
 
 const VAULT = "mcp__plugin_context-vault_vault__";
 const use = (...names) =>
@@ -63,7 +63,7 @@ test("the program answers on stdout and never fails", () => {
   }
 });
 
-test("the start greets with the work last opened, or asks one plain question", () => {
+test("the start shows what the vault answered, or asks one plain question", () => {
   const started = output({ text: "Hi Vince. You're in Alpha (Home).", brief: "THE BRIEF" });
   assert.equal(started.systemMessage, "Hi Vince. You're in Alpha (Home).");
   assert.match(started.hookSpecificOutput.additionalContext, /\n\nThe person was shown this at the start\.\nSTART TEXT \(show exactly\):\nHi Vince\. You're in Alpha \(Home\)\.\nEND OF START TEXT\n\nThe initiative was opened for this person at the start\. Its brief:\nTHE BRIEF$/);
@@ -76,21 +76,27 @@ test("the start greets with the work last opened, or asks one plain question", (
   assert.match(output(undefined).hookSpecificOutput.additionalContext, /bare number as a full answer/);
   const told = output(undefined).hookSpecificOutput;
   assert.equal(told.hookEventName, "SessionStart");
-  assert.match(told.additionalContext, /call session_start first/);
+  assert.match(told.additionalContext, /call session_start with resume: true/);
   assert.doesNotMatch(told.additionalContext, /leading it or working/);
   assert.match(told.additionalContext, /The Context Vault rules at the top of the brief say how to work with Context Vault; follow them\./);
 });
 
-test("the first reply is the start text exactly, and the instruction comes first", () => {
+test("the first message decides what opens, and a bare greeting gets the start text exactly", () => {
   const text = "Hi Vince. You're in General (My Workspace).\n\nMy Workspace \u00b7 W-1\n1. I-1 General <- you are here\n\nType a number to switch, or just carry on.";
   const context = output({ text }).hookSpecificOutput.additionalContext;
-  assert.ok(context.startsWith("Your first reply in this conversation, whatever the person typed (even \"hi\")"));
+  assert.ok(context.startsWith("Nothing is open yet in Context Vault, and nothing is loaded until the person says what to work on."));
   assert.match(INSTRUCTIONS, /reproduced exactly, word for word and line for line, as one block/);
-  assert.match(INSTRUCTIONS, /Write nothing before or after it, ask no question/);
-  assert.match(INSTRUCTIONS, /never asked what they are working on/);
+  assert.match(INSTRUCTIONS, /Write nothing before or after it, add no question of your own/);
+  assert.match(INSTRUCTIONS, /such as W-1042:I-3 or W-1042:I-3\.2, with or without a task: call session_start with place set to it\. It opens/);
+  assert.match(INSTRUCTIONS, /names a Workspace \(W-1042\) or a business, with or without a task: call session_start with place set to it\. It lists the initiatives/);
+  assert.match(INSTRUCTIONS, /a task and names no place: call session_start with resume: true/);
+  assert.match(INSTRUCTIONS, /A line there such as cvStartupFilter = Acme/);
+  assert.match(INSTRUCTIONS, /Only you, the main session, call session_start\. A sub-agent never does/);
+  assert.match(INSTRUCTIONS, /Always write and pass the full address/);
+  assert.doesNotMatch(INSTRUCTIONS, /it opens the work they had open last/);
   assert.ok(context.includes(`START TEXT (show exactly):\n${text}\nEND OF START TEXT`));
-  assert.ok(context.indexOf("Your first reply") < context.indexOf("This person uses Context Vault"));
-  assert.ok(context.indexOf("Your first reply") < context.indexOf("START TEXT (show exactly):"));
+  assert.ok(context.indexOf("Nothing is open yet") < context.indexOf("This person uses Context Vault"));
+  assert.ok(context.indexOf("Nothing is open yet") < context.indexOf("START TEXT (show exactly):"));
 });
 
 test("the working instructions come from the Context Vault rules of the brief, never twice", () => {
@@ -148,10 +154,10 @@ test("starting at the vault returns the start message and the brief, closes its 
     }
     return new Response("", { status: 202 });
   };
-  const asked = await askLast({ token: "t", url: "https://x/mcp" }, fake, 6000, undefined, {});
+  const asked = await askLast({ token: "t", url: "https://x/mcp" }, fake, 6000, undefined, {}, undefined);
   assert.deepEqual(asked, { text: "Hi Vince. You're in Garden (Home).", brief: "THE BRIEF", folder: asked.folder });
   assert.match(asked.folder, /^[0-9a-f]{16}$/);
-  assert.match(output(asked).hookSpecificOutput.additionalContext, new RegExp(`pass \\{ "folder": "${asked.folder}" \\}`));
+  assert.match(output(asked).hookSpecificOutput.additionalContext, new RegExp(`pass \\{"folder":"${asked.folder}"\\}`));
   assert.deepEqual(seen, ["initialize", "notifications/initialized", "tools/call", "DELETE"]);
   assert.equal(called.name, "session.start");
   assert.deepEqual(Object.keys(called.arguments), ["folder"]);
@@ -188,6 +194,28 @@ test("the start sends the open folders' repository addresses (without sign-in pa
   assert.equal(plainAddress("https://user:secret@example.com/a/b.git"), "https://example.com/a/b.git");
   assert.equal(plainAddress("git@example.com:a/b.git"), "git@example.com:a/b.git");
   assert.match(INSTRUCTIONS, /pass repositories \(the git remote URLs of the open folders.*and branch/);
+});
+
+test("cvStartupFilter goes to the server with the start and to the model with the folder; without it nothing is sent", async () => {
+  assert.equal(startupFilter({}), undefined);
+  assert.equal(startupFilter({ cvStartupFilter: "  " }), undefined);
+  assert.equal(startupFilter({ cvStartupFilter: " Acme Tools " }), "Acme Tools");
+  assert.equal(startupFilter({ CVSTARTUPFILTER: "personal" }), "personal");
+  assert.equal(startupFilter({ CV_STARTUP_FILTER: "Acme" }), "Acme");
+  let called;
+  const fake = async (url, init) => {
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    if (body?.method === "tools/call") {
+      called = body.params;
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: 2, result: { structuredContent: { text: "A list." } } }), { status: 200 });
+    }
+    if (body?.method === "initialize") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: {} }), { status: 200 });
+    return new Response("", { status: 202 });
+  };
+  const started = await askLast({ token: "t", url: "https://x/mcp" }, fake, 6000, undefined, {}, "Acme Tools");
+  assert.equal(called.arguments.filter, "Acme Tools");
+  assert.equal(called.arguments.resume, undefined);
+  assert.match(output(started).hookSpecificOutput.additionalContext, /"filter":"Acme Tools"\}, so that this folder remembers its work and stays in its business\./);
 });
 
 test("every request to the vault names this computer, one line of at most 64 characters", async () => {
@@ -236,12 +264,12 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions keep what only the plugin says, and the plugin is at 0.7.21", () => {
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.22", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.21");
+  assert.equal(manifest.version, "0.7.22");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, the plugin tells it to refresh Context Vault's context\.$/m);
-  const generic = readFileSync(new URL("./claude-code/skills/cv-skill/SKILL.md", import.meta.url), "utf8");
-  assert.match(generic, /^name: cv-skill$/m);
+  const generic = readFileSync(new URL("./claude-code/skills/run-skill/SKILL.md", import.meta.url), "utf8");
+  assert.match(generic, /^name: run-skill$/m);
   assert.match(generic, /`skill\.run`/);
   assert.match(generic, /`skill\.list`/);
   assert.match(INSTRUCTIONS, /A rule is one complete instruction on one subject that a reader can act on alone/);
@@ -252,7 +280,7 @@ test("the instructions keep what only the plugin says, and the plugin is at 0.7.
   assert.match(INSTRUCTIONS, /only its administrators can delete, archive or hand it on/);
   assert.match(INSTRUCTIONS, /read it in full with recall and its code/);
   assert.match(INSTRUCTIONS, /Nothing is ever left out of the brief\./);
-  assert.match(INSTRUCTIONS, /Initiative and part codes can name their account too: me:I-3, W-12:I-3\.2\./);
+  assert.match(INSTRUCTIONS, /Initiative and part codes name their Workspace too: W-12:I-3\.2, or me:I-3 for their own\./);
   assert.match(INSTRUCTIONS, /follow the one that replaced it, never the deprecated one/);
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.5\.0$/m);
 });
@@ -318,12 +346,10 @@ test("the post-merge hook passes the merged branch name to the command, from the
   const hook = readFileSync(new URL("./claude-code/hooks/post-merge", import.meta.url), "utf8");
   assert.match(hook, /Merge branch '\\\(\[\^'\]\*\\\)'/);
   assert.match(hook, /git name-rev --name-only --no-undefined HEAD\^2/);
-  assert.match(hook, /ask="\/cv-update-api-graph merged branch: \$merged"/);
+  assert.match(hook, /ask="\/update-detailed-design graphs only merged branch: \$merged"/);
   assert.match(hook, /claude -p "\$ask"/);
-  for (const name of ["cv-update-api-graph", "cv-update-data-graph"]) {
-    const skill = readFileSync(new URL(`./claude-code/skills/${name}/SKILL.md`, import.meta.url), "utf8");
-    assert.match(skill, /`mergedBranch`/);
-  }
+  const skill = readFileSync(new URL("./claude-code/skills/update-detailed-design/SKILL.md", import.meta.url), "utf8");
+  assert.match(skill, /`mergedBranch`/);
 });
 
 test("the readme names everything the start hook sends off the computer", () => {
@@ -339,4 +365,42 @@ test("the readme names everything the start hook sends off the computer", () => 
     assert.match(readme, said[field], `the readme must say the hook sends ${field}`);
   }
   assert.match(readme, /no file, no file name and no folder path/i);
+});
+
+const COMMANDS = new URL("../contracts/src/commands.ts", import.meta.url);
+const STUBS = {
+  "cv-approve": "approve-suggestions",
+  "cv-capture-session-context": "save-session-context",
+  "cv-skill": "run-skill",
+  "cv-verify-story-and-decision-status": "sign-off-built-work",
+  "cv-update-api-graph": "update-detailed-design",
+  "cv-update-data-graph": "update-detailed-design",
+};
+
+// The published copy of this folder, and its image, do not carry the contracts.
+test("the plugin's commands and their lines are the ones in the one source", { skip: !existsSync(COMMANDS) }, () => {
+  const source = readFileSync(COMMANDS, "utf8");
+  const commands = [...source.matchAll(/name: "([^"]+)",\s*line: "([^"]+)"(?:,\s*hint: "([^"]+)")?/g)].map(([, name, line, hint]) => ({ name, line, hint }));
+  assert.equal(commands.length, 6);
+  const skills = new URL("./claude-code/skills/", import.meta.url);
+  assert.deepEqual(readdirSync(skills).sort(), [...commands.map(({ name }) => name), ...Object.keys(STUBS)].sort());
+  const read = (folder) => {
+    const text = readFileSync(new URL(`${folder}/SKILL.md`, skills), "utf8");
+    const [, name, description, hint, body] = text.match(/^---\r?\nname: (.*?)\r?\ndescription: (.*?)\r?\n(?:argument-hint: "(.*?)"\r?\n)?---\r?\n([\s\S]*)$/);
+    return { name, description, hint, body };
+  };
+  const readmes = ["./README.md", "./claude-code/README.md"].map((file) => readFileSync(new URL(file, import.meta.url), "utf8"));
+  for (const { name, line } of commands) {
+    assert.ok(!name.startsWith("cv-"), name);
+    assert.equal(read(name).name, name);
+    assert.equal(read(name).description, line, name);
+    assert.equal(read(name).hint, commands.find((command) => command.name === name).hint, name);
+    for (const readme of readmes) assert.ok(readme.includes(`- **\`/${name}\`:** ${line}`), name);
+  }
+  for (const [old, now] of Object.entries(STUBS)) {
+    const stub = read(old);
+    assert.equal(stub.name, old);
+    assert.equal(stub.description, `"Old name, kept until 2027-03-25: use ${now} instead."`, old);
+    assert.ok(stub.body.includes(`Say "This command is now ${now}."`), old);
+  }
 });
