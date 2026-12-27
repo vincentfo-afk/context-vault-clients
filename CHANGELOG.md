@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.23
+
+- `/onboard-built-software` can be run again to catch up with code written since, and there is a new command, `/check-context-against-code`, which checks what Context Vault says against the code.
+
 ## 0.7.22
 
 - A session no longer opens the last initiative before you choose. It asks "Personal or Business" first, then lists that business's initiatives by Workspace. Nothing is loaded until something is opened.

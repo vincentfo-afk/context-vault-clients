@@ -34,9 +34,10 @@ Use the business's name as Context Vault shows it, or `personal`. Sessions there
 
 ## Commands
 
-- **`/onboard-built-software`:** Bring a product that is already built into Context Vault. Run once per platform.
+- **`/onboard-built-software`:** Bring built software into Context Vault, or catch up with code written since.
 - **`/sign-off-built-work`:** Check stories and decisions against the code and mark what is really built as Implemented.
-- **`/update-detailed-design`:** Refresh the API and data graphs, then write or refresh each part's Detailed design from the code.
+- **`/update-detailed-design`:** Refresh the graphs and Detailed designs of the parts you name. Onboarding does this too.
+- **`/check-context-against-code`:** Check what Context Vault says against the code, statement by statement.
 - **`/approve-suggestions`:** Go through what is waiting for your approval.
 - **`/save-session-context`:** Save what this session learned, for your approval.
 - **`/run-skill`:** Run any other skill published in Context Vault, by name, or list them.

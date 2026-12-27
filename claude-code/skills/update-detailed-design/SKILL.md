@@ -1,6 +1,6 @@
 ---
 name: update-detailed-design
-description: Refresh the API and data graphs, then write or refresh each part's Detailed design from the code.
+description: Refresh the graphs and Detailed designs of the parts you name. Onboarding does this too.
 argument-hint: "[Workspace or parts] [mode: graphs only]"
 ---
 

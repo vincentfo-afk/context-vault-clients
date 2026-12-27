@@ -264,9 +264,9 @@ test("nothing here names an address of ours, and nothing a person or the model r
   }
 });
 
-test("the instructions keep what only the plugin says, and the plugin is at 0.7.22", () => {
+test("the instructions keep what only the plugin says, and the plugin is at 0.7.23", () => {
   const manifest = JSON.parse(readFileSync(new URL("./claude-code/.claude-plugin/plugin.json", import.meta.url), "utf8"));
-  assert.equal(manifest.version, "0.7.22");
+  assert.equal(manifest.version, "0.7.23");
   assert.match(readFileSync(new URL("./CHANGELOG.md", import.meta.url), "utf8"), /^## 0\.7\.15\n\n- After Claude compresses a long conversation, the plugin tells it to refresh Context Vault's context\.$/m);
   const generic = readFileSync(new URL("./claude-code/skills/run-skill/SKILL.md", import.meta.url), "utf8");
   assert.match(generic, /^name: run-skill$/m);
@@ -381,7 +381,7 @@ const STUBS = {
 test("the plugin's commands and their lines are the ones in the one source", { skip: !existsSync(COMMANDS) }, () => {
   const source = readFileSync(COMMANDS, "utf8");
   const commands = [...source.matchAll(/name: "([^"]+)",\s*line: "([^"]+)"(?:,\s*hint: "([^"]+)")?/g)].map(([, name, line, hint]) => ({ name, line, hint }));
-  assert.equal(commands.length, 6);
+  assert.equal(commands.length, 7);
   const skills = new URL("./claude-code/skills/", import.meta.url);
   assert.deepEqual(readdirSync(skills).sort(), [...commands.map(({ name }) => name), ...Object.keys(STUBS)].sort());
   const read = (folder) => {
