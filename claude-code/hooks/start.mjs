@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { afterCompaction } from "./reload.mjs";
 import { MASTER_HEADER, localMaster, sessionsRoot } from "./sessions.mjs";
 
 export const SERVER = "plugin:context-vault:vault";
@@ -187,9 +188,9 @@ export function output(started) {
 export const COMPACT_INSTRUCTION =
   "Your conversation was compressed. Call refresh-context-after-compress now and read the brief it returns before you go on.";
 
-/** After a compaction the hook only tells the model to bring the brief back: the model's own connection holds the open place. */
-export function compactOutput() {
-  return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: COMPACT_INSTRUCTION } };
+/** After a compaction the hook tells the model to bring the brief back: the model's own connection holds the open place. With a place open, reload.mjs then refuses everything else until it is back. */
+export function compactOutput(told = COMPACT_INSTRUCTION) {
+  return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: told } };
 }
 
 function readInput() {
@@ -212,7 +213,13 @@ function readCredentials() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const input = readInput();
   if (input?.source === "compact") {
-    process.stdout.write(JSON.stringify(compactOutput()));
+    let told;
+    try {
+      told = afterCompaction(input);
+    } catch {
+      told = undefined;
+    }
+    process.stdout.write(JSON.stringify(compactOutput(told)));
   } else {
     const signIn = storedSignIn(readCredentials());
     let master;

@@ -53,6 +53,7 @@ If another command already uses a short name, type it with the plugin's name, fo
 - When `cvStartupFilter` is set, that name is sent with the start.
 - At every session start it also sends a folder key: 16 characters made from a hash of the folder's location, never the location itself, so the folder remembers the work last opened there.
 - The reminder reads this session's record on your computer to count changed files. It sends nothing anywhere.
+- After Claude compresses a long conversation, the plugin refuses every other tool until Context Vault's context is back. For that it keeps one small file for each session on your computer, with the address of the place that session has open, for two weeks. If the reload keeps failing, it asks Context Vault's address for any answer, sending nothing about you, and then lets the session go on.
 - The reminder needs Node.js. Without it, Claude Code may show a hook error after a reply; everything else still works.
 
 ## Keep the graphs current on a merge (optional)

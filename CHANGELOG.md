@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.24
+
+- After Claude compresses a long conversation, the session must bring Context Vault's context back before it does anything else. Until then every other tool is refused and the turn cannot end. If Context Vault cannot be reached, the session tells you and goes on.
+- Nothing worth keeping is lost in a compression. The summary keeps a list of decisions, rules, findings and open questions that were not saved yet. When its context is back, the session leaves out what Context Vault already holds, finishes its turn, and asks which of the rest to save: all, none, or by number.
+
 ## 0.7.23
 
 - `/onboard-built-software` can be run again to catch up with code written since, and there is a new command, `/check-context-against-code`, which checks what Context Vault says against the code.

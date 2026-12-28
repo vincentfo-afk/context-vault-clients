@@ -1,5 +1,5 @@
 {
-  "description": "Asks each session whose work to open, or lists the initiatives of the business set for it, and reminds the model to record progress.",
+  "description": "Asks each session whose work to open, or lists the initiatives of the business set for it, brings the context back after a compression, and reminds the model to record progress.",
   "hooks": {
     "SessionStart": [
       {
@@ -52,6 +52,14 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/stop.mjs"
             ],
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/reload.mjs"
+            ],
+            "timeout": 10
           }
         ]
       }
@@ -67,6 +75,27 @@
               "${CLAUDE_PLUGIN_ROOT}/hooks/track.mjs"
             ],
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/reload.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "ToolSearch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/reload.mjs"
+            ],
+            "timeout": 10
           }
         ]
       }
@@ -79,6 +108,50 @@
             "command": "node",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/track.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/reload.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/reload.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "mcp__plugin_context-vault_vault__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/reload.mjs"
             ],
             "timeout": 10
           }
