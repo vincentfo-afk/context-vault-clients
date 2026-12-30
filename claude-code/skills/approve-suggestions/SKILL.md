@@ -46,6 +46,8 @@ When a place is named (a code such as W-12 or I-3), pass it as `place`.
    - Two items that disagree: `side` with the one the code agrees with ("first" or "second"), and the other item's corrected text as `edit`, which also approves it. Without `edit`, read the fix that comes back, then approve or reject it.
    - A flag (`shape` is `flag`): `dismiss` when the item is right. When the item is wrong, correct the item itself first, with the tool that writes it, then `dismiss` the flag.
    - A true repeat or a tidy-up: `approve`.
+   - Before you correct an item yourself (the item under a flag, or the other side's text): find every other place that states the same fact, the design section the story belongs to, the other stories of that section and the decisions under them, and correct them in the same step so they agree. Then read the design section again. List any place you could not reach.
+   - After an approval that removes, merges or moves an item, or gives it another code: search every story, decision, note and design section for the old code and repoint each hit.
 6. Leave, and list: what they excluded; what the code cannot settle; anything touching money, privacy, security or access where the code is not plain; anything that removes a place; and any item they may not decide or that cannot be read. With no code open, settle only repeats, tidy-ups and wording.
 7. Never guess. Never decide an item you have not read whole. If a call or an item is refused, do not try it again with changed arguments; list the item.
 8. End with the counts: approved, rejected, dismissed, sides chosen, left for them. Then one line for each item left: what it is and why. Do not end with "Approve all N?" here.

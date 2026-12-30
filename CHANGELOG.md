@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.25
+
+- `/approve-suggestions mode: settle` corrects a fact in every place that states it, not only in the item in front of it, and after anything is removed, merged or moved it repoints what still named the old code.
+
 ## 0.7.24
 
 - After Claude compresses a long conversation, the session must bring Context Vault's context back before it does anything else. Until then every other tool is refused and the turn cannot end. If Context Vault cannot be reached, the session tells you and goes on.
